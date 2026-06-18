@@ -316,6 +316,7 @@ def generate_refabrication(
     INSTRUCTIONS:
     {category_rules_text}
     {texture_mapping}
+    - PATTERN SCALE & RULER EXCLUSION: If the material swatch image contains a ruler, measuring tape, or scale indicator, use it to determine the correct real-world scale of the pattern. The pattern on the final product must match this scale proportionally relative to the product's dimensions. Crucially, do NOT render, print, or project the ruler, scale markings, or any text from the swatch image onto the product itself.
     - The background and lighting must remain clean, minimal, and professionally lit, matching the original image setting perfectly.
     - Output only the final re-fabricated product image.
     """
