@@ -31,7 +31,9 @@ def list_sample_products():
 @router.post("/upload_swatch")
 async def upload_custom_swatch(
     file: UploadFile = File(...),
-    name: Optional[str] = Form(None)
+    name: Optional[str] = Form(None),
+    fiber_content: Optional[str] = Form(None),
+    gsm: Optional[str] = Form(None)
 ):
     """
     Uploads a physical material swatch image and puts it through the parameterized material template
@@ -46,7 +48,9 @@ async def upload_custom_swatch(
             swatch_bytes=swatch_bytes,
             mime_type=mime_type,
             original_filename=original_filename,
-            given_name=name
+            given_name=name,
+            fiber_content=fiber_content,
+            gsm=gsm
         )
         
         return {"status": "success", "swatch": new_swatch}

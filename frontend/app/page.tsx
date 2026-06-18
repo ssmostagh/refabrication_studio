@@ -32,6 +32,8 @@ export default function RefabricationStudio() {
   const [isUploadingSwatch, setIsUploadingSwatch] = useState(false);
   const [swatchUploadError, setSwatchUploadError] = useState<string | null>(null);
   const [customSwatchName, setCustomSwatchName] = useState("");
+  const [customSwatchFiber, setCustomSwatchFiber] = useState("");
+  const [customSwatchGsm, setCustomSwatchGsm] = useState("");
   
   // Filter Categories
   const [activeCategory, setActiveCategory] = useState<string>("All");
@@ -108,6 +110,12 @@ export default function RefabricationStudio() {
       if (customSwatchName.trim()) {
         formData.append("name", customSwatchName.trim());
       }
+      if (customSwatchFiber.trim()) {
+        formData.append("fiber_content", customSwatchFiber.trim());
+      }
+      if (customSwatchGsm.trim()) {
+        formData.append("gsm", customSwatchGsm.trim());
+      }
       
       const response = await fetch(`${backendUrl}/api/refabrication/upload_swatch`, {
         method: "POST",
@@ -125,6 +133,8 @@ export default function RefabricationStudio() {
       setSwatches((prev) => [newSwatch, ...prev]);
       setSelectedSwatch(newSwatch);
       setCustomSwatchName("");
+      setCustomSwatchFiber("");
+      setCustomSwatchGsm("");
       setIsUploadModalOpen(false); // Close modal on success!
       
       // Show dynamic notification feedback
@@ -242,6 +252,8 @@ export default function RefabricationStudio() {
     setFeedback("");
     setAspectRatio("1:1");
     setImageSize("2K");
+    setCustomSwatchFiber("");
+    setCustomSwatchGsm("");
     if (swatches.length > 0) {
       setSelectedSwatch(swatches[0]);
     }
@@ -835,6 +847,31 @@ export default function RefabricationStudio() {
                   onChange={(e) => setCustomSwatchName(e.target.value)}
                   disabled={isUploadingSwatch}
                 />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Composition</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. 100% Linen"
+                    className="w-full text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-850 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-blue-500 outline-none transition outline-none"
+                    value={customSwatchFiber}
+                    onChange={(e) => setCustomSwatchFiber(e.target.value)}
+                    disabled={isUploadingSwatch}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Weight (GSM)</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. 240"
+                    className="w-full text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-850 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-blue-500 outline-none transition outline-none"
+                    value={customSwatchGsm}
+                    onChange={(e) => setCustomSwatchGsm(e.target.value)}
+                    disabled={isUploadingSwatch}
+                  />
+                </div>
               </div>
 
               <div className="space-y-1.5">

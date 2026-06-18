@@ -83,7 +83,14 @@ def find_swatch_by_id(swatch_id: str) -> Optional[Dict]:
             return s
     return None
 
-def analyze_custom_swatch(swatch_bytes: bytes, mime_type: str, original_filename: str, given_name: Optional[str] = None) -> Dict:
+def analyze_custom_swatch(
+    swatch_bytes: bytes,
+    mime_type: str,
+    original_filename: str,
+    given_name: Optional[str] = None,
+    fiber_content: Optional[str] = None,
+    gsm: Optional[str] = None
+) -> Dict:
     """
     Dynamically analyzes an uploaded swatch image using Gemini Flash Lite.
     Puts the swatch through a robust parameterized template to determine its vertical,
@@ -95,7 +102,15 @@ def analyze_custom_swatch(swatch_bytes: bytes, mime_type: str, original_filename
     saved_filepath = storage_instance.save_swatch_upload(swatch_bytes, mime_type)
     swatch_uuid = f"custom_swatch_{uuid.uuid4().hex[:8]}"
     
-    display_hint = f" The user suggested name or filename is '{given_name or original_filename}'."
+    hints = []
+    if given_name or original_filename:
+        hints.append(f"suggested name: '{given_name or original_filename}'")
+    if fiber_content:
+        hints.append(f"known fiber content/composition: '{fiber_content}'")
+    if gsm:
+        hints.append(f"known weight: {gsm} GSM")
+        
+    display_hint = " User provided details: " + ", ".join(hints) + "." if hints else ""
     
     prompt = f"""
     Analyze this physical material swatch image and put it through our standardized material parameterization template for deep generative refabrication.
@@ -103,6 +118,8 @@ def analyze_custom_swatch(swatch_bytes: bytes, mime_type: str, original_filename
     
     Examine the visual topography, weave, grain, fiber density, specular light reflections, and tactile qualities.
     Determine the type of material (e.g. Fabric/Leather, Metal/Hard Alloy, or Wood/Timber) and select the corresponding template structure for the "desc" field.
+    
+    CRITICAL: If the user provided a known fiber content/composition or weight (GSM), you MUST use those exact details in the "fiber_content" field and incorporate the specified GSM into the "Weight and Body" section of the "desc" field.
     
     You MUST return strict JSON only. Do not wrap in markdown backticks or formatting:
     {{
@@ -169,15 +186,20 @@ Workability: [Briefly describe how it takes finishes, stains, or oils]"
         print(f"Dynamic swatch parameterization extraction failed: {e}")
         # Build secure, high-quality fallback template
         fallback_name = given_name or original_filename.split(".")[0].replace("_", " ").title()
+        fallback_fiber = fiber_content or "Premium Material Fabrication"
+        fallback_desc = "Visual Properties:\nGrain and Surface: Premium tailored texture with deep organic grain and clean surface consistency.\nLight Interaction and Finish: Subtle semi-matte sheen that diffuses ambient light elegantly.\nAging and Patina: Excellent durability engineered for long-term premium product lifecycles.\nDrape and Structure: Resilient, adaptable temper holding gorgeous structural lines across bags, apparel, and furniture silhouettes.\nPhysical Properties:\nWeight and Hand-Feel: Sophisticated tactile hand-feel with excellent substance and high-quality heft."
+        if gsm:
+            fallback_desc += f"\nWeight and Body: {gsm} GSM weight with high-quality body."
+            
         fallback_swatch = {
             "id": swatch_uuid,
             "name": f"{fallback_name} Swatch",
             "category": "Universal Materials",
-            "fiber_content": "Premium Material Fabrication",
+            "fiber_content": fallback_fiber,
             "percentage": "100%",
             "color_hex": "#6E7E85",
             "associated_file": saved_filepath,
-            "desc": f"Visual Properties:\nGrain and Surface: Premium tailored texture with deep organic grain and clean surface consistency.\nLight Interaction and Finish: Subtle semi-matte sheen that diffuses ambient light elegantly.\nAging and Patina: Excellent durability engineered for long-term premium product lifecycles.\nDrape and Structure: Resilient, adaptable temper holding gorgeous structural lines across bags, apparel, and furniture silhouettes.\nPhysical Properties:\nWeight and Hand-Feel: Sophisticated tactile hand-feel with excellent substance and high-quality heft."
+            "desc": fallback_desc
         }
         storage_instance.save_custom_swatch_metadata(fallback_swatch)
         return fallback_swatch
