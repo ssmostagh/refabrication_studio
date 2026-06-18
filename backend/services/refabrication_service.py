@@ -9,7 +9,7 @@ from google.genai.types import GenerateContentConfig, Modality, Part, ImageConfi
 from services.storage_service import storage_instance
 
 # Configs
-PROJECT_ID = os.environ.get("GOOGLE_CLOUD_PROJECT", "mostaghim-llm")
+PROJECT_ID = os.environ.get("GOOGLE_CLOUD_PROJECT")
 LOCATION_GLOBAL = os.environ.get("GOOGLE_PREVIEW_REGION", "global")
 
 # Strict Preview Model Specifications
