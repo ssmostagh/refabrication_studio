@@ -246,6 +246,24 @@ def generate_refabrication(
     """
     # 1. Fetch Swatch specifications
     swatch = find_swatch_by_id(swatch_id)
+    
+    # Load swatch image bytes to pass as a multimodal reference image if available
+    swatch_bytes = None
+    swatch_mime = "image/png"
+    if swatch and swatch.get("associated_file"):
+        path = swatch.get("associated_file").lstrip("/")
+        abs_path = os.path.join(CONFIG_DIR, path)
+        if os.path.exists(abs_path):
+            try:
+                with open(abs_path, "rb") as f:
+                    swatch_bytes = f.read()
+                if path.endswith(".jpg") or path.endswith(".jpeg"):
+                    swatch_mime = "image/jpeg"
+                elif path.endswith(".webp"):
+                    swatch_mime = "image/webp"
+            except Exception as e:
+                print(f"Failed to read swatch reference file: {e}")
+
     if swatch:
         swatch_desc = swatch.get("desc", "")
         swatch_name = swatch.get("name", "Premium Material")
@@ -304,8 +322,11 @@ def generate_refabrication(
     category_rules_text = "\n    ".join(category_instructions)
 
     # 4. Build High-Fidelity Refabrication Prompt
+    prompt_ref = "completely re-fabricated using the exact material texture, color, and pattern shown in the second image (material swatch)" if swatch_bytes else f"completely re-fabricated in the new material specified below ({swatch_name})"
+    ruler_ref = "If the second image (material swatch) contains a ruler, measuring tape, or scale indicator, use it" if swatch_bytes else "If the material swatch image contains a ruler, measuring tape, or scale indicator, use it"
+
     prompt = f"""
-    Generate a high-quality, photorealistic product shot of the {p_type} in the first image, completely re-fabricated in the new material specified below ({swatch_name}). All textures, material grains, stitchings, wood/metal/fabric details, and hardware engravings must be rendered with pristine, high-fidelity clarity.
+    Generate a high-quality, photorealistic product shot of the {p_type} in the first image, {prompt_ref}. All textures, material grains, stitchings, wood/metal/fabric details, and hardware engravings must be rendered with pristine, high-fidelity clarity.
     
     NEW MATERIAL SPECIFICATIONS:
     Material Name: {swatch_name}
@@ -316,7 +337,7 @@ def generate_refabrication(
     INSTRUCTIONS:
     {category_rules_text}
     {texture_mapping}
-    - PATTERN SCALE & RULER EXCLUSION: If the material swatch image contains a ruler, measuring tape, or scale indicator, use it to determine the correct real-world scale of the pattern. The pattern on the final product must match this scale proportionally relative to the product's dimensions. Crucially, do NOT render, print, or project the ruler, scale markings, or any text from the swatch image onto the product itself.
+    - PATTERN SCALE & RULER EXCLUSION: {ruler_ref} to determine the correct real-world scale of the pattern. The pattern on the final product must match this scale proportionally relative to the product's dimensions. Crucially, do NOT render, print, or project the ruler, scale markings, or any text from the swatch image onto the product itself.
     - The background and lighting must remain clean, minimal, and professionally lit, matching the original image setting perfectly.
     - Output only the final re-fabricated product image.
     """
@@ -327,8 +348,11 @@ def generate_refabrication(
     # 5. Call Vertex AI Modality Image generator
     contents = [
         Part.from_bytes(data=product_bytes, mime_type=product_mime),
-        Part.from_text(text=prompt)
     ]
+    if swatch_bytes:
+        contents.append(Part.from_bytes(data=swatch_bytes, mime_type=swatch_mime))
+        
+    contents.append(Part.from_text(text=prompt))
 
     client = get_client()
     t0 = time.time()
