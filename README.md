@@ -2,6 +2,14 @@
 
 A Generative AI-powered application showcasing **Dynamic Product Refabrication and Reskinning** (texture and material replacement) for physical products using Gemini.
 
+> [!WARNING]
+> **Disclaimer**: This application is a demonstrative prototype and developer code sample only. It is **NOT** intended for production deployment as-is. Before deploying this application to production, you must conduct a thorough architectural, security, and performance review.
+> 
+> **Required Enhancements for Production**:
+> *   **Permanent Custom Swatch Storage**: Currently, dynamically uploaded custom swatches and their metadata are stored in the local server's ephemeral files (`backend/uploads/swatches/` and `backend/config/custom_swatches.json`). In a production environment (such as Google Cloud Run), you should implement a permanent storage solution like **Google Cloud Storage (GCS)** for files, and **Google Cloud Firestore** or **Cloud SQL** for catalog metadata.
+> *   **Security & Authentication**: This app lacks authentication, user session management, rate limiting, and inputs verification.
+> *   **Deployment Configuration**: Ensure APIs are secured, CORS headers are strictly configured for your domain, and secrets are managed via Secret Manager.
+
 The studio allows designers, retailers, and catalog managers to instantly visualize how different products—ranging from handbags and footwear to furniture and apparel—look when fabricated with premium materials (Leathers, Fabrics, Woods, Metals) or custom-uploaded swatches.
 
 ---
