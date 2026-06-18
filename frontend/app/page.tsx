@@ -350,15 +350,6 @@ export default function RefabricationStudio() {
           </div>
         </header>
 
-        {/* Production Disclaimer Banner */}
-        <div className="mb-6 bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-400 rounded-2xl p-4 flex items-start gap-3.5 shadow-sm">
-          <Zap className="w-5 h-5 shrink-0 text-amber-500 mt-0.5" />
-          <div className="text-xs leading-relaxed">
-            <strong className="font-extrabold uppercase tracking-wide mr-1.5 text-amber-700 dark:text-amber-300">Developer Demo Disclaimer:</strong> 
-            This application is a prototype demonstrating Gemini capabilities and is not ready for production deployment. Prior to production, a complete architectural and security review is required. Dynamic custom swatch uploads are currently ephemeral (stored locally) and require migration to persistent cloud storage (e.g., Google Cloud Storage & Cloud Firestore).
-          </div>
-        </div>
-
         {/* Dynamic Success Notification */}
         {isSuccessNotificationVisible && (
           <div className="mb-6 max-w-md mx-auto bg-emerald-50 border border-emerald-250 text-emerald-800 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-400 rounded-2xl p-4 flex items-center gap-3.5 shadow-lg shadow-emerald-500/5 animate-in fade-in slide-in-from-top-4 duration-300">
