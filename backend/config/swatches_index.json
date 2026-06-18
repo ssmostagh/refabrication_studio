@@ -1,0 +1,164 @@
+{
+  "swatches": [
+    {
+      "id": "pecan_smooth_leather",
+      "name": "Pecan Smooth Leather",
+      "category": "Leathers",
+      "fiber_content": "Premium Top-Grain Leather",
+      "percentage": "100%",
+      "color_hex": "#8B5A2B",
+      "associated_file": "sample_img/pecan_leather.webp",
+      "desc": "Visual Properties:\nGrain and Surface: A sophisticated, clean-finish leather with a uniform, smooth surface. It lacks the heavy texture of pebbled leathers, allowing the rich, warm 'Pecan' chestnut pigment to take center stage. The surface is refined and consistent, offering a polished, high-end appearance.\nLight Interaction and Finish: Finished with a soft, satiny sheen that diffuses light gently rather than creating sharp reflections. It has a lustrous, high-quality depth that emphasizes the saturation of the warm brown tones.\nAging and Patina: Because of its smooth, uncorrected finish, it is designed to develop a distinct character over time. With use, it will soften further and absorb natural oils, creating a personalized patina that highlights the high-quality nature of the hide.\nDrape and Structure: Possesses a refined, semi-structured temper. It is pliable and soft to the touch, allowing for a natural, elegant drape in the flap and gussets, while retaining enough density to maintain the bag's architectural silhouette.\nPhysical Properties:\nWeight and Hand-Feel: A premium, medium-weight leather characterized by an exceptionally buttery, silky hand-feel. It feels luxurious and soft to the touch, providing a dense, high-quality substance without unnecessary bulk."
+    },
+    {
+      "id": "black_smooth_leather",
+      "name": "Black Smooth Leather",
+      "category": "Leathers",
+      "fiber_content": "Premium Leather",
+      "percentage": "100%",
+      "color_hex": "#1A1A1A",
+      "associated_file": "sample_img/soho_white_smooth.webp",
+      "desc": "Visual Properties:\nGrain and Surface: A sophisticated, clean-finish leather featuring a uniform, smooth surface. The black dye is deep, saturated, and opaque, providing a sleek, minimalist aesthetic that allows the bag's silhouette to define its character. The surface is consistent and refined, free from heavy textures.\nLight Interaction and Finish: Finished with a soft, semi-matte sheen. Unlike high-gloss black leathers, this finish absorbs light subtly, creating a sophisticated, velvety depth that emphasizes the richness of the black pigment without being overly reflective.\nAging and Patina: As a smooth leather, it is designed to develop a subtle, soft luster over time. While it maintains its black depth, the leather will gently soften with handling, creating a slight 'break-in' character that enhances the tactile experience while remaining clean and polished.\nDrape and Structure: Possesses a refined, semi-structured temper. It is pliable and soft to the touch, allowing for a graceful, elegant drape in the flap and gussets, while retaining enough density to maintain the bag's architectural form.\nPhysical Properties:\nWeight and Hand-Feel: A premium, medium-weight leather characterized by an exceptionally buttery, silky hand-feel. It feels luxurious and substantial, providing a dense, high-quality substance that conveys durability without unnecessary bulk."
+    },
+    {
+      "id": "chalk_pebble_leather",
+      "name": "Chalk Pebble Leather",
+      "category": "Leathers",
+      "fiber_content": "Full-Grain Pebbled Leather",
+      "percentage": "100%",
+      "color_hex": "#F5F5F5",
+      "associated_file": "sample_img/tabby_26_white_pebble.webp",
+      "desc": "Visual Properties:\nGrain and Surface: Features a prominent, tumbled pebble-grain texture that adds depth and a sophisticated tactile dimension. The 'Chalk' colorway is a pure, crisp white with high-pigment saturation, creating a clean, architectural aesthetic that highlights the surface topography.\nLight Interaction and Finish: The uneven, pebbled surface naturally diffuses light, creating microscopic shadows within the grain. This finish offers a subtle, matte-to-satin luminosity, appearing bright and vibrant without the need for high-gloss coatings.\nAging and Patina: Highly resilient and engineered for longevity. The textured grain effectively conceals surface wear and scuffs, allowing the leather to maintain its crisp, uniform appearance over time while gradually softening with use.\nDrape and Structure: Possesses a resilient, medium-to-firm temper. It provides the necessary structural integrity to support the bag's sculptural silhouette and curved cut-outs, ensuring it retains its intended shape without slouching.\nPhysical Properties:\nWeight and Hand-Feel: A substantial, durable leather with a bouncy, tactile hand-feel. The pebble grain offers a satisfying, organic grip, balancing a sense of premium weight with the flexibility required for functional, high-end accessories."
+    },
+    {
+      "id": "pebble_olive_leather",
+      "name": "Olive Pebble Leather",
+      "category": "Leathers",
+      "fiber_content": "Pebbled Leather",
+      "percentage": "100%",
+      "color_hex": "#556B2F",
+      "associated_file": "sample_img/oliveidkwhatthisis.webp",
+      "desc": "Visual Properties:\nGrain and Surface: Features a prominent, full-grain pebbled texture, achieved through a careful tumbling process that creates an organic, multi-dimensional surface. The 'Olive' colorway is a muted, sophisticated earth tone, offering a rich and grounded aesthetic that highlights the depth of the grain.\nLight Interaction and Finish: The textured surface acts as a natural light diffuser, creating subtle micro-shadows within the grain. This results in a soft, non-reflective matte finish that feels refined and understated rather than polished or high-shine.\nAging and Patina: Designed for durability and resilience, this leather handles the rigors of daily use exceptionally well. The pebble grain masks potential surface marks, while the material gradually breaks in to become more pliable, developing a more relaxed, personal character over time.\nDrape and Structure: Possesses a reliable, semi-firm temper that provides necessary structure for a backpack silhouette. It balances durability with enough flexibility to maintain a natural, comfortable drape against the body without losing its intended form.\nPhysical Properties:\nWeight and Hand-Feel: A robust, medium-weight leather with a tactile, grippy hand-feel. It provides a substantial and high-quality 'heft' that conveys strength, feeling both durable and pleasingly supple to the touch."
+    },
+    {
+      "id": "clay_suede",
+      "name": "Clay Suede",
+      "category": "Leathers",
+      "fiber_content": "Calfskin Suede",
+      "percentage": "100%",
+      "color_hex": "#D2B48C",
+      "associated_file": "sample_img/brooklyn39_brownsuede.webp",
+      "desc": "Visual Properties:\nGrain and Surface: Features a signature, finely brushed nap with a rich, velvety texture. The 'Clay' colorway is a warm, muted earth tone that provides a tactile, organic depth, showcasing the natural beauty of the fiber structure.\nLight Interaction and Finish: Characterized by a light-absorbing, matte finish. It diffuses light gently to create a soft-focus visual, avoiding any reflection to ensure the saturation and warmth of the earthy pigment remain the focal point.\nAging and Patina: Evolves through natural interaction. The nap will subtly shift and compress over time in high-contact areas, creating unique, nuanced variations in texture that add character and depth to the material's story.\nDrape and Structure: Offers a relaxed, pliable temper. While soft and yielding, it possesses enough body to hold the intended silhouette, allowing for a gentle, organic drape that softens further with use.\nPhysical Properties:\nWeight and Hand-Feel: A mid-weight material with a dense, plush hand-feel. It feels warm, substantial, and inviting to the touch, providing a luxurious, soft tactile contrast to harder, smooth leathers."
+    },
+    {
+      "id": "maroon_suede",
+      "name": "Maroon Suede",
+      "category": "Leathers",
+      "fiber_content": "Calfskin Suede",
+      "percentage": "100%",
+      "color_hex": "#800000",
+      "associated_file": "sample_img/brooklyn39_maroonsuede.webp",
+      "desc": "Visual Properties:\nGrain and Surface: Brushed premium nap with a deep, rich burgundy/maroon hue providing visual depth and a plush velvety hand.\nLight Interaction and Finish: Absorbs light subtly to create a luxurious, low-sheen matte appearance that emphasizes the depth of the maroon pigment.\nAging and Patina: Softens beautifully over time, developing rich texture variations in high-contact areas that enhance the vintage luxury feel.\nDrape and Structure: Extremely soft, slouchy, and fluid temper, draping gracefully while maintaining the bag's signature silhouette.\nPhysical Properties:\nWeight and Hand-Feel: Mid-to-heavy weight suede with a dense, buttery hand-feel that feels exceptionally cozy and premium."
+    },
+    {
+      "id": "denim_suede",
+      "name": "Denim Suede",
+      "category": "Leathers",
+      "fiber_content": "Premium Suede Leather",
+      "percentage": "100%",
+      "color_hex": "#4682B4",
+      "associated_file": "sample_img/brooklyn39_denimsuede.webp",
+      "desc": "Visual Properties:\nGrain and Surface: Features a unique, finely brushed suede nap dyed in a rich indigo denim hue. Completely non-reflective, velvety matte finish that catches light softly, developing a classic lived-in look over time.\nLight Interaction and Finish: Absorbs light softly with zero high-gloss reflections.\nDrape and Structure: Supple, organic drape holding elegant structural curves."
+    },
+    {
+      "id": "walnut_hardwood",
+      "name": "Premium Walnut Hardwood",
+      "category": "Woods",
+      "fiber_content": "American Black Walnut Wood",
+      "percentage": "100%",
+      "color_hex": "#4A2E18",
+      "associated_file": "sample_img/walnut_hardwood.jpg",
+      "desc": "Visual Properties:\nGrain and Surface: Highlights exquisite natural organic wood grain featuring sweeping cathedral patterns and straight tight lines. The rich chocolate-brown heartwood displays beautiful depth and subtle darker mineral streaks.\nLight Interaction and Finish: Hand-rubbed semi-matte Danish oil finish that produces an elegant, low-sheen glow, preserving the natural organic feel of the timber while protecting against daily wear.\nAging and Patina: Over time, walnut naturally mellows and develops a warm golden-amber undertone, adding immense character and heirloom prestige to architectural furniture frames and solid panels.\nDrape and Structure: Completely rigid, extremely durable architectural load-bearing structural integrity.\nPhysical Properties:\nWeight and Hand-Feel: Dense, heavy solid wood with a warm, smooth sanded tactile feel."
+    },
+    {
+      "id": "brushed_brass_metal",
+      "name": "Brushed Architectural Brass",
+      "category": "Metals",
+      "fiber_content": "Solid Brass Alloy",
+      "percentage": "100%",
+      "color_hex": "#B5A642",
+      "associated_file": "sample_img/brushed_brass.jpg",
+      "desc": "Visual Properties:\nGrain and Surface: Features fine, parallel directional brush linishing across the metallic surface. The warm golden-yellow brass alloy imparts a highly luxurious, modern architectural aesthetic.\nLight Interaction and Finish: The linear brushing breaks up direct specular highlights into soft, diffused directional reflections, eliminating harsh glares and masking finger impressions perfectly.\nAging and Patina: Protected with a professional grade nano-clear coat that locks in the warm golden sheen and prevents raw tarnishing or oxidation.\nDrape and Structure: Absolutely rigid, unyielding structural metal perfect for furniture base frames, accent trim, and solid modern statement chairs.\nPhysical Properties:\nWeight and Hand-Feel: Exceptionally heavy, solid metallic substance with a cool, distinct linished hand-feel."
+    },
+    {
+      "id": "woven_cotton_twill",
+      "name": "Heavyweight Tan Cotton Twill",
+      "category": "Fabrics",
+      "fiber_content": "Cotton",
+      "percentage": "100%",
+      "color_hex": "#C8B195",
+      "associated_file": "sample_img/cotton_twill.jpg",
+      "desc": "Visual Properties:\nGrain and Surface: Displays a distinct diagonal 3/1 twill weave structure that adds visual depth and geometric regularity. The natural warm tan yarn dye is earthy, breathable, and deeply classic.\nLight Interaction and Finish: Purely non-reflective matte finish that diffuses light evenly across the textured ridges of the twill lines.\nAging and Patina: Extremely durable utilitarian wear profile. Breaks in softly over time while resisting tearing and stretching, becoming softer with regular laundering or physical wear.\nDrape and Structure: Medium-firm utility temper. Holds tailored structure beautifully in structural coats, workwear apparel, or clean upholstery applications.\nPhysical Properties:\nWeight and Hand-Feel: 14oz heavyweight twill with a crisp, reassuringly dense tactile grip."
+    },
+    {
+      "id": "sapphire_velvet",
+      "name": "Luxe Sapphire Upholstery Velvet",
+      "category": "Fabrics",
+      "fiber_content": "High-Performance Viscose Velvet",
+      "percentage": "100%",
+      "color_hex": "#0F2557",
+      "associated_file": "sample_img/sapphire_velvet.jpg",
+      "desc": "Visual Properties:\nGrain and Surface: Exquisite, densely woven pile with an ultra-plush, directionally sensitive nap. The deep sapphire blue hue displays breathtaking saturation and intense dimensional depth depending on the viewing angle.\nLight Interaction and Finish: Exhibits luxurious high-contrast sheen. Where the light strikes the pile directly, it glows with a luminous, brilliant sheen, while deep recessed folds absorb light into a rich, near-black midnight tone.\nAging and Patina: Specially treated high-performance fibers designed to resist pile crushing and tracking, retaining its plush uniformity across years of high-end furniture upholstery or formal apparel wear.\nDrape and Structure: Fluid, heavy drape with incredible sculptural body that cascades elegantly around furniture curves and drapery folds.\nPhysical Properties:\nWeight and Hand-Feel: Heavy upholstery weight with a magnificently soft, frictionless silky hand-feel."
+    },
+    {
+      "name": "Midnight Indigo Brushed Suede",
+      "category": "Leathers",
+      "fiber_content": "Premium Split-Grain Cowhide Suede",
+      "percentage": "100%",
+      "color_hex": "#2e3445",
+      "desc": "Visual Properties:\nDrape and Flow: Exhibits a structured, semi-rigid drape characteristic of high-quality suede, holding its shape well while maintaining a soft, pliable hand.\nSheerness and Light Interaction: Completely opaque with a low-sheen, matte finish. The surface exhibits subtle light absorption, typical of a fine-nap suede, creating soft shadows across the grain.\nTexture and Weave: Features a dense, uniform, short-pile nap. The surface is finely textured with a consistent, velvety grain that shows slight directional variation when brushed.\nWrinkling: Highly resilient; resists sharp creasing, instead developing soft, organic folds that recover quickly due to the thickness of the hide.\nPhysical Properties:\nWeight and Body: Mid-to-heavyweight (approx. 450-500 GSM). It possesses a substantial, dense body that feels luxurious and durable to the touch.",
+      "id": "indigo_suede",
+      "associated_file": "uploads/swatches/indigo_suede.png"
+    },
+    {
+      "name": "Embroidered Trellis Natural Linen",
+      "category": "Fabrics",
+      "fiber_content": "100% Linen with Synthetic Embroidery",
+      "percentage": "100%",
+      "color_hex": "#D9D3C8",
+      "desc": "Visual Properties:\nDrape and Flow: The fabric exhibits a structured, medium-weight drape typical of high-quality linen, holding its shape well while maintaining a soft, natural movement.\nSheerness and Light Interaction: The base fabric is opaque with a matte, natural finish, while the embroidered trellis pattern features subtle, light-reflecting highlights at the intersection points.\nTexture and Weave: Features a classic, slightly slubbed plain-weave linen base overlaid with a raised, geometric trellis embroidery. The surface is tactile, with a distinct contrast between the organic, fibrous linen and the smooth, structured embroidery.\nWrinkling: Exhibits characteristic linen creasing, which adds to the organic, lived-in aesthetic of the material.\nPhysical Properties:\nWeight and Body: Medium-weight, approximately 200-250 GSM, providing a substantial hand-feel that is durable yet breathable.",
+      "id": "linen_3d",
+      "associated_file": "uploads/swatches/linen_3d.png"
+    },
+    {
+      "name": "Autumnal Brushed Flannel Plaid",
+      "category": "Fabrics",
+      "fiber_content": "100% Brushed Cotton Flannel",
+      "percentage": "100%",
+      "color_hex": "#D97706",
+      "desc": "Visual Properties:\nDrape and Flow: Soft, relaxed drape with a gentle, fluid movement characteristic of brushed cotton.\nSheerness and Light Interaction: Opaque with a matte finish; the brushed surface diffuses light, preventing any harsh specular highlights.\nTexture and Weave: Classic twill weave construction with a soft, fuzzy, brushed surface texture that creates a warm, tactile hand-feel.\nWrinkling: Prone to soft, natural creasing due to the cotton fiber content, which adds to the casual, lived-in aesthetic.\nPhysical Properties:\nWeight and Body: Mid-weight fabric, approximately 160-180 GSM, providing a cozy, substantial body with excellent thermal retention.",
+      "id": "plaid_orangeturquoise",
+      "associated_file": "uploads/swatches/plaid_orangeturquoise.png"
+    },
+    {
+      "name": "Blue and White Ikat Floral Linen",
+      "category": "Fabrics",
+      "fiber_content": "100% Linen",
+      "percentage": "100%",
+      "color_hex": "#5D82B5",
+      "desc": "Visual Properties:\nDrape and Flow: The fabric exhibits a crisp, structured drape typical of medium-weight linen, holding its shape well with a slight stiffness that suggests clean lines in garment construction.\nSheerness and Light Interaction: The material is opaque with a matte finish, absorbing light rather than reflecting it, which emphasizes the intricate printed pattern.\nTexture and Weave: Features a classic plain weave with a visible, slightly irregular slubbed texture characteristic of natural linen fibers, providing a tactile, organic surface.\nWrinkling: Prone to characteristic linen creasing, which adds to the casual, textured aesthetic of the material.\nPhysical Properties:\nWeight and Body: Medium-weight, approximately 180-200 GSM, offering a substantial hand-feel that is durable yet breathable.",
+      "id": "porcelain_linen",
+      "associated_file": "uploads/swatches/porcelain_linen.png"
+    },
+    {
+      "name": "Stained Glass Floral Silk Charmeuse",
+      "category": "Fabrics",
+      "fiber_content": "100% Mulberry Silk",
+      "percentage": "100%",
+      "color_hex": "#86C556",
+      "desc": "Visual Properties:\nDrape and Flow: Exhibits a fluid, liquid-like drape with a high degree of suppleness, allowing it to cascade elegantly with minimal resistance.\nSheerness and Light Interaction: Features a high-luster, semi-opaque finish that catches light with a pearlescent sheen, mimicking the refractive quality of stained glass.\nTexture and Weave: A tight, smooth satin weave that creates a lustrous, frictionless surface with a cool, slippery hand-feel.\nWrinkling: Prone to fine, soft creases characteristic of high-quality silk, which relax easily under gentle tension.\nPhysical Properties:\nWeight and Body: Lightweight, approximately 85-95 GSM, offering a delicate, airy body that feels weightless against the skin.",
+      "id": "stainedglass_silk",
+      "associated_file": "uploads/swatches/stainedglass_silk.png"
+    }
+  ]
+}

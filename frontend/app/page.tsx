@@ -1,0 +1,869 @@
+"use client";
+
+import { useEffect, useState, useCallback, useRef } from "react";
+import { 
+  Sparkles, 
+  RefreshCw, 
+  Download, 
+  Layers, 
+  Upload, 
+  CheckCircle, 
+  Palette, 
+  Sliders,
+  Server,
+  Zap,
+  Image as ImageIcon,
+  ChevronsLeftRight,
+  Plus,
+  X,
+  ChevronDown
+} from "lucide-react";
+import FileDropzone from "@/components/FileDropzone";
+import { UploadedImage, Swatch } from "../types";
+
+export default function RefabricationStudio() {
+  const [baseImage, setBaseImage] = useState<UploadedImage | null>(null);
+  const [swatches, setSwatches] = useState<Swatch[]>([]);
+  const [selectedSwatch, setSelectedSwatch] = useState<Swatch | null>(null);
+  const [sampleProducts, setSampleProducts] = useState<any[]>([]);
+  
+  // Custom Swatch Upload State
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [isUploadingSwatch, setIsUploadingSwatch] = useState(false);
+  const [swatchUploadError, setSwatchUploadError] = useState<string | null>(null);
+  const [customSwatchName, setCustomSwatchName] = useState("");
+  
+  // Filter Categories
+  const [activeCategory, setActiveCategory] = useState<string>("All");
+  const [activeProductSource, setActiveProductSource] = useState<"upload" | "gallery">("upload");
+  
+  // Generation Parameters
+  const [feedback, setFeedback] = useState("");
+  const [showPromptTweaker, setShowPromptTweaker] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadingMessage, setLoadingMessage] = useState("");
+  const [finalImage, setFinalImage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  
+  // Split Image Slider State
+  const [sliderPosition, setSliderPosition] = useState(50);
+  const [isDragging, setIsDragging] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  
+  const [showMaterialPrompt, setShowMaterialPrompt] = useState(false);
+  const [isSuccessNotificationVisible, setIsSuccessNotificationVisible] = useState(false);
+  
+  // Generation Settings (Aspect Ratio & Resolution)
+  const [aspectRatio, setAspectRatio] = useState<string>("1:1");
+  const [imageSize, setImageSize] = useState<string>("2K");
+
+  const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
+  // Fetch Swatches
+  const fetchSwatches = async () => {
+    try {
+      const res = await fetch(`${backendUrl}/api/refabrication/swatches`);
+      if (!res.ok) throw new Error("Failed to load materials catalog");
+      
+      const data = await res.json();
+      setSwatches(data.swatches || []);
+      if (data.swatches && data.swatches.length > 0 && !selectedSwatch) {
+        setSelectedSwatch(data.swatches[0]);
+      }
+    } catch (e) {
+      console.error("Swatches fetch failed:", e);
+      setError("Unable to retrieve premium swatches database.");
+    }
+  };
+
+  // Fetch Sample Products uploaded to backend
+  const fetchSampleProducts = async () => {
+    try {
+      const res = await fetch(`${backendUrl}/api/refabrication/sample_products`);
+      if (!res.ok) throw new Error("Failed to load sample products");
+      
+      const data = await res.json();
+      setSampleProducts(data.samples || []);
+    } catch (e) {
+      console.error("Sample products fetch failed:", e);
+    }
+  };
+
+  useEffect(() => {
+    fetchSwatches();
+    fetchSampleProducts();
+  }, []);
+
+  // Handle upload of custom physical swatch image
+  const handleCustomSwatchUpload = async (files: UploadedImage[]) => {
+    if (files.length === 0) return;
+    const swatchFile = files[0];
+    
+    setIsUploadingSwatch(true);
+    setSwatchUploadError(null);
+    
+    try {
+      const formData = new FormData();
+      formData.append("file", swatchFile.file!);
+      if (customSwatchName.trim()) {
+        formData.append("name", customSwatchName.trim());
+      }
+      
+      const response = await fetch(`${backendUrl}/api/refabrication/upload_swatch`, {
+        method: "POST",
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        throw new Error("Failed to parameterize custom swatch. Please verify image file format.");
+      }
+      
+      const result = await response.json();
+      const newSwatch: Swatch = result.swatch;
+      
+      // Update catalog and select the newly parameterized swatch
+      setSwatches((prev) => [newSwatch, ...prev]);
+      setSelectedSwatch(newSwatch);
+      setCustomSwatchName("");
+      setIsUploadModalOpen(false); // Close modal on success!
+      
+      // Show dynamic notification feedback
+      setIsSuccessNotificationVisible(true);
+      setTimeout(() => setIsSuccessNotificationVisible(false), 5000);
+      
+    } catch (e) {
+      console.error(e);
+      setSwatchUploadError(e instanceof Error ? e.message : "Failed to upload custom swatch.");
+    } finally {
+      setIsUploadingSwatch(false);
+    }
+  };
+
+  // Convert Sample Product to UploadedImage file on load
+  const handleSelectSample = async (sample: any) => {
+    setIsLoading(true);
+    setLoadingMessage(`Loading sample product: ${sample.name}...`);
+    setError(null);
+    setFinalImage(null);
+    
+    const sampleUrl = `${backendUrl}${sample.url}`;
+    const fetchUrl = `${sampleUrl}?t=${Date.now()}`;
+    
+    try {
+      const response = await fetch(fetchUrl);
+      if (!response.ok) throw new Error("Failed to fetch sample image from local server.");
+      
+      const blob = await response.blob();
+      const file = new File([blob], `${sample.id}.jpg`, { type: sample.mime });
+      
+      // Convert to base64
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => {
+        const result = reader.result as string;
+        const base64 = result.includes(",") ? result.split(",")[1] : result;
+        
+        // Load image to get dimensions
+        const img = new Image();
+        img.onload = () => {
+          setBaseImage({
+            id: sample.id,
+            file,
+            preview: sampleUrl,
+            base64,
+            mimeType: sample.mime,
+            width: img.width,
+            height: img.height,
+          });
+          setIsLoading(false);
+        };
+        img.src = sampleUrl;
+      };
+    } catch (err) {
+      console.error(err);
+      setError(err instanceof Error ? err.message : "Failed to load sample image.");
+      setIsLoading(false);
+    }
+  };
+
+  const handleProductUpload = (images: any[]) => {
+    if (images.length > 0) {
+      setBaseImage(images[0]);
+      setFinalImage(null);
+      setError(null);
+    }
+  };
+
+  const handleGenerate = useCallback(async () => {
+    if (!baseImage || !selectedSwatch) {
+      setError("Please upload a base product image and select a material swatch.");
+      return;
+    }
+
+    setIsLoading(true);
+    setLoadingMessage(`Re-fabricating product in ${selectedSwatch.name}...`);
+    setError(null);
+    setFinalImage(null);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", baseImage.file!);
+      formData.append("swatch_id", selectedSwatch.id);
+      formData.append("aspect_ratio", aspectRatio);
+      formData.append("image_size", imageSize);
+      if (feedback.trim()) {
+        formData.append("feedback", feedback.trim());
+      }
+
+      const response = await fetch(`${backendUrl}/api/refabrication/generate`, {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.detail || "Refabrication engine failed.");
+      }
+
+      const data = await response.json();
+      setFinalImage(data.image);
+    } catch (e) {
+      console.error(e);
+      setError(e instanceof Error ? e.message : "An unknown error occurred.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [baseImage, selectedSwatch, feedback, backendUrl, aspectRatio, imageSize]);
+
+  const handleReset = () => {
+    setBaseImage(null);
+    setFinalImage(null);
+    setError(null);
+    setFeedback("");
+    setAspectRatio("1:1");
+    setImageSize("2K");
+    if (swatches.length > 0) {
+      setSelectedSwatch(swatches[0]);
+    }
+  };
+
+  // Drag handlers for Comparison Slider
+  const handleMouseMove = useCallback((e: MouseEvent | React.MouseEvent) => {
+    if (!isDragging) return;
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    
+    const clientX = 'touches' in e 
+      ? (e.touches.length > 0 ? e.touches[0].clientX : 0) 
+      : (e as React.MouseEvent).clientX;
+      
+    if (clientX === 0 && 'touches' in e) return;
+
+    const x = clientX - rect.left;
+    const percentage = Math.max(0, Math.min(100, (x / rect.width) * 100));
+    setSliderPosition(percentage);
+  }, [isDragging]);
+
+  const handleMouseDown = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+  }, []);
+
+  const handleTouchStart = useCallback(() => {
+    setIsDragging(true);
+  }, []);
+
+  const handleMouseUp = useCallback(() => {
+    setIsDragging(false);
+  }, []);
+
+  useEffect(() => {
+    if (isDragging) {
+      const handleMove = (e: MouseEvent) => handleMouseMove(e);
+      window.addEventListener("mousemove", handleMove);
+      window.addEventListener("mouseup", handleMouseUp);
+      return () => {
+        window.removeEventListener("mousemove", handleMove);
+        window.removeEventListener("mouseup", handleMouseUp);
+      };
+    }
+  }, [isDragging, handleMouseMove, handleMouseUp]);
+
+  // Touch triggers
+  useEffect(() => {
+    if (isDragging) {
+      const handleTouchMove = (e: TouchEvent) => {
+        if (!containerRef.current) return;
+        const rect = containerRef.current.getBoundingClientRect();
+        const clientX = e.touches[0].clientX;
+        const x = clientX - rect.left;
+        const percentage = Math.max(0, Math.min(100, (x / rect.width) * 100));
+        setSliderPosition(percentage);
+      };
+      const handleTouchEnd = () => setIsDragging(false);
+      
+      window.addEventListener("touchmove", handleTouchMove, { passive: true });
+      window.addEventListener("touchend", handleTouchEnd);
+      return () => {
+        window.removeEventListener("touchmove", handleTouchMove);
+        window.removeEventListener("touchend", handleTouchEnd);
+      };
+    }
+  }, [isDragging]);
+
+  const categories = ["All", "Leathers", "Fabrics", "Woods", "Metals", "Custom Swatches"];
+  
+  const filteredSwatches = swatches.filter((s) => {
+    if (activeCategory === "All") return true;
+    if (activeCategory === "Custom Swatches") return s.id.startsWith("custom_swatch_");
+    return s.category === activeCategory;
+  });
+
+  const canGenerate = baseImage && selectedSwatch && !isLoading;
+
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200">
+      
+      {/* Decorative Glow Ambient Layer */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-64 bg-gradient-to-r from-blue-500/10 via-indigo-600/10 to-purple-500/10 blur-3xl pointer-events-none"></div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative">
+        
+        {/* Local Dashboard Header */}
+        <header className="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-200/60 dark:border-slate-800/80 pb-6 mb-8 gap-4">
+          <div>
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 dark:from-white dark:via-blue-100 dark:to-indigo-300">
+              Interactive Refabrication Studio
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 max-w-3xl">
+              Parameterize custom swatches using <span className="font-semibold text-slate-900 dark:text-white">Gemini Flash Lite</span>, then perform deep texture replacement on product designs using <span className="font-semibold text-slate-900 dark:text-white">Gemini Flash Image</span>.
+            </p>
+          </div>
+
+          <div className="flex gap-2 shrink-0">
+            <button 
+              onClick={handleReset}
+              className="px-4 py-2.5 text-xs font-bold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-850 transition shadow-sm active:scale-95 flex items-center gap-1.5"
+            >
+              <RefreshCw className="w-3.5 h-3.5" /> Reset Catalog
+            </button>
+          </div>
+        </header>
+
+        {/* Dynamic Success Notification */}
+        {isSuccessNotificationVisible && (
+          <div className="mb-6 max-w-md mx-auto bg-emerald-50 border border-emerald-250 text-emerald-800 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-400 rounded-2xl p-4 flex items-center gap-3.5 shadow-lg shadow-emerald-500/5 animate-in fade-in slide-in-from-top-4 duration-300">
+            <CheckCircle className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <div className="text-xs font-semibold">
+              Material swatch parsed & parameterized successfully! Added to custom catalogs.
+            </div>
+          </div>
+        )}
+
+        <main className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          
+          {/* LEFT COLUMN: Controls Panel */}
+          <section className="lg:col-span-5 space-y-6">
+            
+            {/* Step 1: Base Product Photo Uploader & Sample Gallery */}
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/60 dark:border-slate-800/80 shadow-sm space-y-4">
+              <div className="flex justify-between items-center">
+                <h2 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                  <span className="w-5 h-5 rounded-full bg-blue-500 text-white flex items-center justify-center text-[10px] font-extrabold">1</span>
+                  Source Reference Product
+                </h2>
+                {baseImage && (
+                  <button 
+                    onClick={() => setBaseImage(null)}
+                    className="text-[10px] font-bold text-blue-500 hover:text-blue-600 dark:hover:text-blue-400 uppercase tracking-wider transition-colors"
+                  >
+                    Change Product
+                  </button>
+                )}
+              </div>
+
+              {!baseImage ? (
+                <>
+                  {/* Tab Switcher */}
+                  <div className="flex bg-slate-100 dark:bg-slate-950 rounded-xl p-0.5 border border-slate-200/50 dark:border-slate-800/80">
+                    <button
+                      onClick={() => setActiveProductSource("upload")}
+                      className={`flex-1 py-2 rounded-lg text-[10px] font-black uppercase tracking-wide transition ${
+                        activeProductSource === "upload"
+                          ? "bg-white dark:bg-slate-900 text-blue-500 shadow-sm"
+                          : "text-slate-450 hover:text-slate-650 dark:hover:text-slate-350"
+                      }`}
+                    >
+                      Upload Photo
+                    </button>
+                    <button
+                      onClick={() => setActiveProductSource("gallery")}
+                      className={`flex-1 py-2 rounded-lg text-[10px] font-black uppercase tracking-wide transition ${
+                        activeProductSource === "gallery"
+                          ? "bg-white dark:bg-slate-900 text-blue-500 shadow-sm"
+                          : "text-slate-450 hover:text-slate-655 dark:hover:text-slate-350"
+                      }`}
+                    >
+                      Select from Gallery
+                    </button>
+                  </div>
+
+                  {activeProductSource === "upload" ? (
+                    <FileDropzone
+                      onFileUpload={handleProductUpload}
+                      preview={baseImage?.preview}
+                      title="reference product"
+                    />
+                  ) : (
+                    /* Sample Product Gallery Grid */
+                    <div className="space-y-2 animate-in fade-in duration-200">
+                      {sampleProducts.length > 0 ? (
+                        <div className="grid grid-cols-4 gap-2.5">
+                          {sampleProducts.map((sample) => {
+                            const isSelected = baseImage?.id === sample.id;
+                            const sampleUrl = `${backendUrl}${sample.url}`;
+                            return (
+                              <button
+                                key={sample.id}
+                                onClick={() => handleSelectSample(sample)}
+                                className={`group relative aspect-square rounded-xl overflow-hidden border-2 transition-all duration-200 ${
+                                  isSelected
+                                    ? "border-blue-500 ring-2 ring-blue-500/20 scale-102"
+                                    : "border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600"
+                                }`}
+                                title={sample.name}
+                              >
+                                <img 
+                                  src={sampleUrl} 
+                                  alt={sample.name} 
+                                  className="w-full h-full object-cover transition duration-300 group-hover:scale-105"
+                                />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 p-3.5 text-center text-[10px] text-slate-400 leading-relaxed bg-slate-50/50 dark:bg-slate-950/20">
+                          <p className="font-semibold text-slate-550 dark:text-slate-400 mb-0.5">Gallery Empty</p>
+                          Place your product images inside <code className="px-1 py-0.5 bg-slate-100 dark:bg-slate-900 rounded font-mono text-[9px]">backend/uploads/sample_products/</code> directory to populate this catalog.
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </>
+              ) : (
+                /* Selected Base Image Preview */
+                <FileDropzone
+                  onFileUpload={handleProductUpload}
+                  preview={baseImage.preview}
+                  title="reference product"
+                />
+              )}
+            </div>
+
+            {/* Step 2: Swatches Catalog & Details */}
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/60 dark:border-slate-800/80 shadow-sm">
+              <h2 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2 mb-4">
+                <span className="w-5 h-5 rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400 flex items-center justify-center text-[10px] font-extrabold">2</span>
+                Choose Material Swatch
+              </h2>
+
+              {/* Swatch Categories Filters */}
+              <div className="flex flex-wrap gap-1 mb-4 border-b border-slate-150 dark:border-slate-800/80 pb-3">
+                {categories.map((cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => setActiveCategory(cat)}
+                    className={`px-3 py-1.5 rounded-lg text-[10px] font-bold tracking-wide transition ${
+                      activeCategory === cat
+                        ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm"
+                        : "text-slate-500 hover:text-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/80"
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+
+              {/* Swatches Grid */}
+              <div className="grid grid-cols-6 gap-2.5 mb-5">
+                {filteredSwatches.map((s) => {
+                  const hasImage = s.associated_file && !s.associated_file.startsWith("sample_img");
+                  const imgUrl = hasImage 
+                    ? (s.associated_file.startsWith("http") ? s.associated_file : `${backendUrl}/${s.associated_file.startsWith('/') ? s.associated_file.substring(1) : s.associated_file}`)
+                    : null;
+                  const isSelected = selectedSwatch?.id === s.id;
+                  return (
+                    <button
+                      key={s.id}
+                      onClick={() => {
+                        setSelectedSwatch(s);
+                        setFinalImage(null);
+                        setShowMaterialPrompt(false);
+                      }}
+                      className={`w-full aspect-square rounded-xl relative overflow-hidden border-2 transition duration-205 hover:scale-105 active:scale-95 ${
+                        isSelected
+                          ? "ring-4 ring-indigo-500/20 border-indigo-500 shadow-md scale-102"
+                          : "border-slate-200 dark:border-slate-800 hover:border-slate-400"
+                      }`}
+                      title={s.name}
+                    >
+                      {imgUrl ? (
+                        <img src={imgUrl} alt={s.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <div className="w-full h-full" style={{ backgroundColor: s.color_hex }} />
+                      )}
+                      {isSelected && (
+                        <div className="absolute inset-0 bg-indigo-900/10 flex items-center justify-center">
+                          <span className="w-2.5 h-2.5 rounded-full bg-white shadow-md border-2 border-indigo-500"></span>
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
+
+                {/* Add Custom Swatch Button inline inside grid */}
+                {(activeCategory === "All" || activeCategory === "Custom Swatches") && (
+                  <button
+                    onClick={() => {
+                      setSwatchUploadError(null);
+                      setIsUploadModalOpen(true);
+                    }}
+                    className="w-full aspect-square rounded-xl border-2 border-dashed border-slate-350 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-400 flex flex-col items-center justify-center text-slate-400 hover:text-indigo-500 dark:hover:text-indigo-400 transition-all duration-200"
+                    title="Add Custom Swatch"
+                  >
+                    <Plus className="w-5 h-5 mb-0.5" />
+                    <span className="text-[8px] font-black uppercase tracking-wider">Custom</span>
+                  </button>
+                )}
+              </div>
+
+              {filteredSwatches.length === 0 && (activeCategory !== "All" && activeCategory !== "Custom Swatches") && (
+                <div className="text-center py-6 text-xs text-slate-455">No material swatches found.</div>
+              )}
+
+              {/* Selected Swatch Description Card */}
+              {selectedSwatch && (
+                <div className="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-950/45 border border-slate-200/50 dark:border-slate-800/80 animate-in fade-in slide-in-from-top-2 duration-200 space-y-2.5">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h3 className="font-extrabold text-xs text-slate-900 dark:text-white flex items-center gap-2">
+                        {selectedSwatch.name}
+                        <span className="px-2 py-0.5 rounded text-[8px] uppercase tracking-wide font-black bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-400 border border-indigo-200/40 dark:border-indigo-500/10">
+                          {selectedSwatch.percentage}
+                        </span>
+                      </h3>
+                      <p className="text-[9px] font-mono text-slate-400 dark:text-slate-500 mt-0.5 uppercase tracking-wider">
+                        Composition: {selectedSwatch.fiber_content}
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <button
+                    onClick={() => setShowMaterialPrompt(prev => !prev)}
+                    className="text-[9px] font-bold text-indigo-500 hover:text-indigo-650 dark:hover:text-indigo-400 uppercase tracking-wider flex items-center gap-1 transition-colors"
+                  >
+                    {showMaterialPrompt ? "Hide Material Prompt ▴" : "See Material Prompt ▾"}
+                  </button>
+
+                  {showMaterialPrompt && (
+                    <div className="text-[10px] text-slate-650 dark:text-slate-400 leading-relaxed max-h-[140px] overflow-y-auto pr-1 space-y-1.5 scrollbar-thin border-t border-slate-100 dark:border-slate-850 pt-2.5 animate-in fade-in duration-200">
+                      {selectedSwatch.desc.split("\n").map((line, i) => (
+                        <p key={i} className={line.includes(":") ? "font-bold text-slate-900 dark:text-slate-200 mt-2" : "ml-2"}>
+                          {line}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Adjustment Prompt Tweaker */}
+            {baseImage && selectedSwatch && (
+              <div className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/60 dark:border-slate-800/80 shadow-sm transition-all duration-300">
+                <button
+                  onClick={() => setShowPromptTweaker(prev => !prev)}
+                  className="w-full flex justify-between items-center text-xs font-black uppercase text-slate-400 dark:text-slate-505 tracking-wider hover:text-slate-600 dark:hover:text-slate-350 transition-colors"
+                >
+                  <span className="flex items-center gap-1.5">
+                    <Sliders className="w-3.5 h-3.5 text-blue-400" /> Adjust Refabrication Prompt
+                  </span>
+                  <ChevronDown className={`w-4 h-4 transition-transform duration-250 ${showPromptTweaker ? 'rotate-180' : ''}`} />
+                </button>
+                
+                {showPromptTweaker && (
+                  <div className="mt-3.5 animate-in fade-in slide-in-from-top-2 duration-200">
+                    <textarea
+                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-850 rounded-xl p-3.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none h-20 resize-none transition-all"
+                      placeholder="Modify rendering constraints (e.g. 'Stain the walnut wood dark espresso' or 'Smooth out the pebble leather bumps')"
+                      value={feedback}
+                      onChange={(e) => setFeedback(e.target.value)}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+
+          </section>
+
+          {/* RIGHT COLUMN: Studio Canvas Workbench */}
+          <section className="lg:col-span-7 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/60 dark:border-slate-800/80 shadow-sm flex flex-col justify-between relative overflow-hidden min-h-[600px] max-h-[720px]">
+            
+            {/* Grid Blueprint Overlay */}
+            <div className="absolute inset-0 opacity-[0.015] dark:opacity-[0.035] pointer-events-none" 
+                 style={{ backgroundImage: 'radial-gradient(#3b82f6 1px, transparent 1px)', backgroundSize: '24px 24px' }}>
+            </div>
+
+            <div className="flex justify-between items-center mb-6 relative z-10">
+              <h2 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-yellow-500" />
+                Refabrication Canvas
+              </h2>
+
+              {finalImage && baseImage && (
+                <div className="flex items-center gap-1.5 bg-slate-100/80 dark:bg-slate-950/60 border border-slate-200/60 dark:border-slate-850 px-2 py-1 rounded-xl">
+                  <Zap className="w-3 h-3 text-indigo-500 animate-pulse" />
+                  <span className="text-[10px] text-slate-550 dark:text-slate-400 font-bold uppercase tracking-wider">
+                    Drag handle to compare
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Main Image Rendering Showcase Area */}
+            <div className="flex-1 flex items-center justify-center relative z-10 p-2 overflow-hidden bg-slate-50/50 dark:bg-slate-950/30 rounded-2xl border border-slate-100 dark:border-slate-900 max-h-[500px]">
+              
+              {/* Laser Scanning Animation Bar (renders during Gemini Execution) */}
+              {isLoading && (
+                <div className="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_12px_#22d3ee] animate-laser z-20 pointer-events-none"></div>
+              )}
+
+              {isLoading ? (
+                <div className="text-center p-6">
+                  <div className="relative mb-6">
+                    <div className="w-16 h-16 border-4 border-indigo-100 border-t-indigo-500 rounded-full animate-spin mx-auto"></div>
+                    <Layers className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-indigo-500 w-6 h-6 animate-pulse" />
+                  </div>
+                  <p className="text-base font-bold text-slate-800 dark:text-slate-100">{loadingMessage}</p>
+                  <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1.5 max-w-sm mx-auto leading-relaxed">
+                    Analyzing product shape geometry, brand marks, and stitching lines to replace texture realistically...
+                  </p>
+                </div>
+              ) : error ? (
+                <div className="text-center text-rose-500 max-w-md p-6 bg-rose-50 dark:bg-rose-950/10 rounded-2xl border border-rose-250 dark:border-rose-950/25">
+                  <h3 className="font-bold text-sm mb-1 flex items-center justify-center gap-1.5">
+                    <Zap className="w-4 h-4 text-rose-500" />
+                    Fabrication Engine Incomplete
+                  </h3>
+                  <p className="text-xs leading-relaxed">{error}</p>
+                </div>
+              ) : finalImage && baseImage ? (
+                
+                /* BEFORE / AFTER SLIDER WORKBENCH */
+                <div 
+                  ref={containerRef}
+                  className="relative w-full max-w-[460px] flex items-center justify-center select-none overflow-hidden rounded-xl bg-slate-900/5 dark:bg-slate-900/20 max-h-[460px]"
+                  style={{ aspectRatio: aspectRatio.replace(":", " / ") }}
+                >
+                  
+                  {/* Under Image: Refabricated Output (Final) */}
+                  <img 
+                    src={finalImage} 
+                    alt="Refabricated Output" 
+                    className="absolute inset-0 w-full h-full object-contain pointer-events-none" 
+                  />
+
+                  {/* Over Image: Original Base Image Container */}
+                  <div 
+                    className="absolute inset-0 overflow-hidden pointer-events-none"
+                    style={{ width: `${sliderPosition}%` }}
+                  >
+                    <img 
+                      src={baseImage.preview} 
+                      alt="Original Reference" 
+                      className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+                      style={{ width: containerRef.current?.getBoundingClientRect().width || "460px", maxWidth: "460px" }}
+                    />
+                    <div className="absolute top-4 left-4 bg-slate-900/80 backdrop-blur-sm px-2.5 py-1 rounded text-white text-[9px] font-black tracking-wider uppercase z-20">
+                      Original Reference
+                    </div>
+                  </div>
+
+                  <div className="absolute top-4 right-4 bg-blue-600/90 backdrop-blur-sm px-2.5 py-1 rounded text-white text-[9px] font-black tracking-wider uppercase z-20 pointer-events-none">
+                    Refabricated View
+                  </div>
+
+                  {/* Interactive Slider Divider Handle */}
+                  <div 
+                    className="absolute inset-y-0 w-6 -ml-3 z-30 cursor-ew-resize flex items-center justify-center"
+                    style={{ left: `${sliderPosition}%` }}
+                    onMouseDown={handleMouseDown}
+                    onTouchStart={handleTouchStart}
+                  >
+                    {/* Visible Divider Line */}
+                    <div className="w-0.5 h-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.8)] pointer-events-none"></div>
+                    <div className="absolute w-8 h-8 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 border border-slate-200 shadow-xl flex items-center justify-center cursor-ew-resize select-none pointer-events-none">
+                      <ChevronsLeftRight className="w-3.5 h-3.5" />
+                    </div>
+                  </div>
+
+                  {/* Download Action Float Button */}
+                  <a
+                    href={finalImage}
+                    download={`refabrication-${selectedSwatch?.id}-${Date.now()}.png`}
+                    className="absolute bottom-4 right-4 bg-slate-900/80 hover:bg-slate-900 text-white p-3 rounded-full shadow-lg transition-transform transform hover:scale-110 z-40 border border-white/10"
+                    title="Download Refabricated Product"
+                  >
+                    <Download className="w-4 h-4" />
+                  </a>
+
+                </div>
+
+              ) : baseImage ? (
+                <div 
+                  className="relative w-full max-w-[460px] flex items-center justify-center max-h-[460px] rounded-xl bg-slate-900/5 dark:bg-slate-900/20"
+                  style={{ aspectRatio: aspectRatio.replace(":", " / ") }}
+                >
+                  <img 
+                    src={baseImage.preview} 
+                    alt="Base Reference Product" 
+                    className="w-full h-full object-contain rounded-xl shadow-md border border-slate-200/50 dark:border-slate-800 opacity-95" 
+                  />
+                  <div className="absolute top-4 left-4 bg-slate-950/80 backdrop-blur-sm px-3 py-1.5 rounded-lg text-white text-[9px] font-black tracking-wider uppercase">
+                    Base Reference Image Loaded
+                  </div>
+                </div>
+              ) : (
+                <div className="text-center p-8">
+                  <div className="w-16 h-16 bg-blue-50 dark:bg-blue-950/20 rounded-full flex items-center justify-center mx-auto mb-4 border border-blue-100 dark:border-blue-900/30">
+                    <ImageIcon className="h-6 w-6 text-blue-500/50 dark:text-blue-400/40" />
+                  </div>
+                  <p className="text-sm font-bold text-slate-800 dark:text-slate-200">Refabrication Canvas Idle</p>
+                  <p className="text-[11px] text-slate-450 dark:text-slate-500 mt-1 max-w-xs mx-auto leading-relaxed">
+                    Select a sample product from the gallery (or upload a custom photo), pick a swatch material, and run refabrication!
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Bottom Action Control Bar */}
+            <div className="border-t border-slate-100 dark:border-slate-850 pt-5 mt-5 flex flex-col lg:flex-row items-center justify-between gap-4 relative z-10">
+              <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+                <div className="flex items-center gap-1 text-[10px] text-slate-400 dark:text-slate-500 font-bold uppercase tracking-wider font-mono">
+                  <Sliders className="w-3.5 h-3.5 text-indigo-500" />
+                  Format:
+                </div>
+                
+                {/* Aspect Ratio Selector */}
+                <select
+                  value={aspectRatio}
+                  onChange={(e) => setAspectRatio(e.target.value)}
+                  className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-850 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-350 focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer transition-all outline-none"
+                >
+                  <option value="1:1">1:1 (Square)</option>
+                  <option value="3:4">3:4 (Portrait)</option>
+                  <option value="4:3">4:3 (Landscape)</option>
+                  <option value="9:16">9:16 (Vertical)</option>
+                  <option value="16:9">16:9 (Widescreen)</option>
+                  <option value="2:3">2:3 (Portrait)</option>
+                  <option value="3:2">3:2 (Landscape)</option>
+                  <option value="21:9">21:9 (Cinematic)</option>
+                </select>
+
+                {/* Resolution Selector */}
+                <select
+                  value={imageSize}
+                  onChange={(e) => setImageSize(e.target.value)}
+                  className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-850 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-350 focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer transition-all outline-none"
+                >
+                  <option value="1K">1K (Standard)</option>
+                  <option value="2K">2K (High-Res)</option>
+                  <option value="4K">4K (Ultra-Res)</option>
+                </select>
+              </div>
+              
+              <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                <button
+                  onClick={handleGenerate}
+                  disabled={!canGenerate}
+                  className="w-full sm:w-auto px-8 py-3.5 text-xs font-black uppercase tracking-wider text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 rounded-xl shadow-lg hover:shadow-indigo-500/20 disabled:opacity-40 disabled:cursor-not-allowed transition-all transform active:scale-97 flex items-center justify-center gap-2"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  Run Refabrication Engine
+                </button>
+              </div>
+            </div>
+
+          </section>
+
+        </main>
+      </div>
+
+      {/* DYNAMIC SWATCH PARAMETERIZER MODAL POPUP */}
+      {isUploadModalOpen && (
+        <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 max-w-md w-full rounded-3xl p-6 shadow-2xl relative z-60 animate-in zoom-in-95 duration-200 space-y-4">
+            
+            {/* Modal Header */}
+            <div className="flex justify-between items-center pb-2 border-b border-slate-100 dark:border-slate-800">
+              <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2 uppercase tracking-wider">
+                <Palette className="w-4 h-4 text-indigo-500" />
+                Parameterize Custom Swatch
+              </h3>
+              <button 
+                onClick={() => setIsUploadModalOpen(false)}
+                className="p-1 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+              Upload a snapshot of your physical material. Gemini will analyze its specs (color code, texture nap, drape, and grain) and register it in the catalog.
+            </p>
+
+            {/* Modal Inputs */}
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Swatch Name</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Brushed Tobacco Nubuck"
+                  className="w-full text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-850 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-blue-500 outline-none transition"
+                  value={customSwatchName}
+                  onChange={(e) => setCustomSwatchName(e.target.value)}
+                  disabled={isUploadingSwatch}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Upload Swatch Texture Image</label>
+                <FileDropzone
+                  onFileUpload={handleCustomSwatchUpload}
+                  title="custom swatch"
+                  isMini={true}
+                />
+              </div>
+
+              {isUploadingSwatch && (
+                <div className="flex items-center justify-center gap-2 text-xs text-indigo-600 dark:text-indigo-400 py-3 font-medium bg-indigo-50/50 dark:bg-indigo-950/20 rounded-xl border border-indigo-100/40 dark:border-indigo-900/10">
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  Generating material telemetry via Gemini...
+                </div>
+              )}
+
+              {swatchUploadError && (
+                <div className="text-[11px] text-rose-500 font-semibold p-2.5 bg-rose-50 dark:bg-rose-950/15 rounded-xl border border-rose-100 dark:border-rose-950/10">
+                  {swatchUploadError}
+                </div>
+              )}
+            </div>
+
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}
