@@ -2,6 +2,9 @@
 
 A Generative AI-powered application showcasing **Dynamic Product Refabrication and Reskinning** (texture and material replacement) for physical products using Gemini.
 
+> [!NOTE]
+> **Public Customer Repository**: A public repository is available at [https://github.com/ssmostagh/refabrication_studio](https://github.com/ssmostagh/refabrication_studio) for sharing with customers faster without requiring `cloud-gtm` organization permissions.
+
 > [!WARNING]
 > **Disclaimer**: This application is a demonstrative prototype and developer code sample only. It is **NOT** intended for production deployment as-is. Before deploying this application to production, you must conduct a thorough architectural, security, and performance review.
 > 
