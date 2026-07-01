@@ -1,4 +1,4 @@
-FROM python:3.11-slim
+FROM --platform=linux/amd64 python:3.11-slim
 
 WORKDIR /app
 
@@ -16,6 +16,8 @@ COPY . .
 
 # Environment variables
 ENV PORT=8080
+ENV PYTHONUNBUFFERED=1
 
-# Run
+# Run with exec form for proper SIGTERM signal handling on Cloud Run
 CMD exec uvicorn main:app --host 0.0.0.0 --port ${PORT}
+

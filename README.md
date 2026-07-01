@@ -72,6 +72,46 @@ This script will:
 3.  Launch the backend service on `http://localhost:8000`.
 4.  Launch the Next.js client on `http://localhost:3000` (or `3001` if `3000` is occupied).
 
+### Container & Cloud Run Setup (via Colima)
+
+Both the backend and frontend services have dedicated Cloud Run-ready `Dockerfile` definitions and a unified `docker-compose.yml`.
+
+#### 1. Local Container Emulation (Colima)
+
+To build and test the Cloud Run containers locally using **Colima**:
+
+```bash
+# Start Colima runtime
+colima start --cpu 4 --memory 8
+
+# Build and run containers using Docker Compose
+docker compose up --build
+```
+
+- **Backend API**: `http://localhost:8000` (Container listens internally on `PORT=8080`)
+- **Frontend UI**: `http://localhost:3000` (Container listens internally on `PORT=8080`)
+
+Or run the convenience script:
+```bash
+bash colima-run.sh
+```
+
+#### 2. Deploying Containers to Google Cloud Run
+
+To build container images with Colima and deploy directly to Cloud Run:
+
+```bash
+export GOOGLE_CLOUD_PROJECT="your-google-cloud-project-id"
+bash deploy-cloudrun.sh
+```
+
+This script will:
+1. Ensure Colima is running locally.
+2. Authenticate Docker with Artifact Registry (`us-central1-docker.pkg.dev`).
+3. Build and push the backend container (`backend/Dockerfile`), then deploy it to Cloud Run.
+4. Build the frontend container (`frontend/Dockerfile`) with the deployed backend Cloud Run URL, push, and deploy to Cloud Run.
+5. Update backend CORS configuration to allow secure cross-origin requests from the frontend Cloud Run URL.
+
 ---
 
 ## Project Structure
@@ -86,3 +126,7 @@ This script will:
 *   `frontend/`
     *   `app/page.tsx`: Single-page workbench interface.
     *   `components/`: UI components including the Header, Footer, and Theme provider/toggles.
+*   `docker-compose.yml`: Local multi-container Docker specification for Colima.
+*   `colima-run.sh`: Local Colima execution helper.
+*   `deploy-cloudrun.sh`: Automated Cloud Run build & deployment pipeline script.
+

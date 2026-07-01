@@ -16,8 +16,14 @@ import {
   ChevronsLeftRight,
   Plus,
   X,
-  ChevronDown
+  ChevronDown,
+  Trash2,
+  Check,
+  Eye,
+  ShieldAlert
 } from "lucide-react";
+
+
 import FileDropzone from "@/components/FileDropzone";
 import { UploadedImage, Swatch } from "../types";
 
@@ -60,6 +66,7 @@ export default function RefabricationStudio() {
   const [imageSize, setImageSize] = useState<string>("2K");
 
   const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+  const finalImageUrl = finalImage ? (finalImage.startsWith("/uploads") ? `${backendUrl}${finalImage}` : finalImage) : null;
 
   // Fetch Swatches
   const fetchSwatches = async () => {
@@ -78,6 +85,77 @@ export default function RefabricationStudio() {
     }
   };
 
+  // Admin Authorization Key (read from ?admin_key=... URL parameter)
+  const [adminKey, setAdminKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const key = params.get("admin_key") || params.get("admin");
+      if (key) {
+        setAdminKey(key);
+        fetchPendingSwatches(key);
+      }
+    }
+  }, []);
+
+  // Pending Swatches State (Admin Only)
+  const [pendingSwatches, setPendingSwatches] = useState<Swatch[]>([]);
+  const [showPendingOnly, setShowPendingOnly] = useState<boolean>(false);
+
+  const fetchPendingSwatches = async (overrideKey?: string) => {
+    const activeKey = overrideKey || adminKey;
+    if (!activeKey) return;
+    try {
+      const res = await fetch(`${backendUrl}/api/refabrication/swatches/pending?admin_key=${encodeURIComponent(activeKey)}`);
+      if (res.ok) {
+        const data = await res.json();
+        setPendingSwatches(data.pending || []);
+      }
+    } catch (err) {
+      console.error("Failed to fetch pending swatches", err);
+    }
+  };
+
+  const handleApproveSwatch = async (swatchId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!adminKey) return;
+    try {
+      const res = await fetch(`${backendUrl}/api/refabrication/swatches/${swatchId}/approve?admin_key=${encodeURIComponent(adminKey)}`, {
+        method: "POST"
+      });
+      if (res.ok) {
+        await fetchSwatches();
+        await fetchPendingSwatches();
+      }
+    } catch (err) {
+      console.error("Failed to approve swatch:", err);
+    }
+  };
+
+  // Delete custom swatch (Admin Only)
+  const handleDeleteSwatch = async (swatchId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!adminKey) return;
+    try {
+      const res = await fetch(`${backendUrl}/api/refabrication/swatches/${swatchId}?admin_key=${encodeURIComponent(adminKey)}`, {
+        method: "DELETE"
+      });
+      if (res.ok) {
+        if (selectedSwatch?.id === swatchId) {
+          setSelectedSwatch(null);
+        }
+        await fetchSwatches();
+        await fetchPendingSwatches();
+      }
+    } catch (err) {
+      console.error("Failed to delete swatch:", err);
+    }
+  };
+
+
+
+
   // Fetch Sample Products uploaded to backend
   const fetchSampleProducts = async () => {
     try {
@@ -93,6 +171,7 @@ export default function RefabricationStudio() {
 
   useEffect(() => {
     fetchSwatches();
+    fetchPendingSwatches();
     fetchSampleProducts();
   }, []);
 
@@ -129,13 +208,15 @@ export default function RefabricationStudio() {
       const result = await response.json();
       const newSwatch: Swatch = result.swatch;
       
-      // Update catalog and select the newly parameterized swatch
-      setSwatches((prev) => [newSwatch, ...prev]);
+      // Update pending catalog and select the newly parameterized swatch
       setSelectedSwatch(newSwatch);
+      await fetchPendingSwatches();
+      setShowPendingOnly(true); // Switch to review queue view automatically!
       setCustomSwatchName("");
       setCustomSwatchFiber("");
       setCustomSwatchGsm("");
       setIsUploadModalOpen(false); // Close modal on success!
+
       
       // Show dynamic notification feedback
       setIsSuccessNotificationVisible(true);
@@ -266,7 +347,7 @@ export default function RefabricationStudio() {
     const rect = containerRef.current.getBoundingClientRect();
     
     const clientX = 'touches' in e 
-      ? (e.touches.length > 0 ? e.touches[0].clientX : 0) 
+      ? ((e as any).touches.length > 0 ? (e as any).touches[0].clientX : 0) 
       : (e as React.MouseEvent).clientX;
       
     if (clientX === 0 && 'touches' in e) return;
@@ -423,7 +504,7 @@ export default function RefabricationStudio() {
                   {activeProductSource === "upload" ? (
                     <FileDropzone
                       onFileUpload={handleProductUpload}
-                      preview={baseImage?.preview}
+                      preview={undefined}
                       title="reference product"
                     />
                   ) : (
@@ -432,7 +513,7 @@ export default function RefabricationStudio() {
                       {sampleProducts.length > 0 ? (
                         <div className="grid grid-cols-4 gap-2.5">
                           {sampleProducts.map((sample) => {
-                            const isSelected = baseImage?.id === sample.id;
+                            const isSelected = false;
                             const sampleUrl = `${backendUrl}${sample.url}`;
                             return (
                               <button
@@ -475,64 +556,133 @@ export default function RefabricationStudio() {
 
             {/* Step 2: Swatches Catalog & Details */}
             <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/60 dark:border-slate-800/80 shadow-sm">
-              <h2 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2 mb-4">
-                <span className="w-5 h-5 rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400 flex items-center justify-center text-[10px] font-extrabold">2</span>
-                Choose Material Swatch
-              </h2>
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                  <span className="w-5 h-5 rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400 flex items-center justify-center text-[10px] font-extrabold">2</span>
+                  Choose Material Swatch
+                </h2>
 
-              {/* Swatch Categories Filters */}
-              <div className="flex flex-wrap gap-1 mb-4 border-b border-slate-150 dark:border-slate-800/80 pb-3">
-                {categories.map((cat) => (
+                {adminKey && pendingSwatches.length > 0 && (
                   <button
-                    key={cat}
-                    onClick={() => setActiveCategory(cat)}
-                    className={`px-3 py-1.5 rounded-lg text-[10px] font-bold tracking-wide transition ${
-                      activeCategory === cat
-                        ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm"
-                        : "text-slate-500 hover:text-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/80"
+                    onClick={() => setShowPendingOnly(!showPendingOnly)}
+                    className={`px-3 py-1 rounded-full text-[10px] font-extrabold tracking-wide transition flex items-center gap-1.5 ${
+                      showPendingOnly
+                        ? "bg-amber-500 text-white shadow-sm ring-2 ring-amber-500/30 animate-pulse"
+                        : "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 hover:bg-amber-100 border border-amber-200 dark:border-amber-800/60"
                     }`}
                   >
-                    {cat}
+                    <ShieldAlert className="w-3.5 h-3.5" />
+                    <span>Review Queue ({pendingSwatches.length})</span>
                   </button>
-                ))}
+                )}
               </div>
+
+              {/* Swatch Categories Filters */}
+              {!showPendingOnly ? (
+                <div className="flex flex-wrap gap-1 mb-4 border-b border-slate-150 dark:border-slate-800/80 pb-3">
+                  {categories.map((cat) => (
+                    <button
+                      key={cat}
+                      onClick={() => setActiveCategory(cat)}
+                      className={`px-3 py-1.5 rounded-lg text-[10px] font-bold tracking-wide transition ${
+                        activeCategory === cat
+                          ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm"
+                          : "text-slate-500 hover:text-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/80"
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex justify-between items-center mb-4 bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5 px-3.5">
+                  <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 text-[11px] font-bold">
+                    <Eye className="w-4 h-4 text-amber-500" />
+                    <span>Reviewing Pending Swatches (Hidden from public users)</span>
+                  </div>
+                  <button
+                    onClick={() => setShowPendingOnly(false)}
+                    className="text-[10px] font-extrabold text-amber-600 hover:text-amber-800 dark:text-amber-400 uppercase tracking-wider"
+                  >
+                    Back to Public Catalog
+                  </button>
+                </div>
+              )}
 
               {/* Swatches Grid */}
               <div className="grid grid-cols-6 gap-2.5 mb-5">
-                {filteredSwatches.map((s) => {
-                  const hasImage = s.associated_file && !s.associated_file.startsWith("sample_img");
-                  const imgUrl = hasImage 
+                {(!showPendingOnly ? filteredSwatches : pendingSwatches).map((s) => {
+                  const imgUrl = (s.associated_file && !s.associated_file.startsWith("sample_img"))
                     ? (s.associated_file.startsWith("http") ? s.associated_file : `${backendUrl}/${s.associated_file.startsWith('/') ? s.associated_file.substring(1) : s.associated_file}`)
                     : null;
                   const isSelected = selectedSwatch?.id === s.id;
+                  const isCustom = s.id.startsWith("custom_swatch_");
+                  const isPending = s.status === "pending" || showPendingOnly;
                   return (
-                    <button
-                      key={s.id}
-                      onClick={() => {
-                        setSelectedSwatch(s);
-                        setFinalImage(null);
-                        setShowMaterialPrompt(false);
-                      }}
-                      className={`w-full aspect-square rounded-xl relative overflow-hidden border-2 transition duration-205 hover:scale-105 active:scale-95 ${
-                        isSelected
-                          ? "ring-4 ring-indigo-500/20 border-indigo-500 shadow-md scale-102"
-                          : "border-slate-200 dark:border-slate-800 hover:border-slate-400"
-                      }`}
-                      title={s.name}
-                    >
-                      {imgUrl ? (
-                        <img src={imgUrl} alt={s.name} className="w-full h-full object-cover" />
-                      ) : (
-                        <div className="w-full h-full" style={{ backgroundColor: s.color_hex }} />
-                      )}
-                      {isSelected && (
-                        <div className="absolute inset-0 bg-indigo-900/10 flex items-center justify-center">
-                          <span className="w-2.5 h-2.5 rounded-full bg-white shadow-md border-2 border-indigo-500"></span>
+                    <div key={s.id} className="relative group/swatch aspect-square">
+                      <button
+                        onClick={() => {
+                          setSelectedSwatch(s);
+                          setFinalImage(null);
+                          setShowMaterialPrompt(false);
+                        }}
+                        className={`w-full h-full rounded-xl relative overflow-hidden border-2 transition duration-205 hover:scale-105 active:scale-95 ${
+                          isSelected
+                            ? "ring-4 ring-indigo-500/20 border-indigo-500 shadow-md scale-102"
+                            : "border-slate-200 dark:border-slate-800 hover:border-slate-400"
+                        }`}
+                        title={s.name}
+                      >
+                        {imgUrl ? (
+                          <img src={imgUrl} alt={s.name} className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="w-full h-full" style={{ backgroundColor: s.color_hex }} />
+                        )}
+                        {isSelected && (
+                          <div className="absolute inset-0 bg-indigo-900/10 flex items-center justify-center">
+                            <span className="w-2.5 h-2.5 rounded-full bg-white shadow-md border-2 border-indigo-500"></span>
+                          </div>
+                        )}
+                        {adminKey && isPending && (
+                          <div className="absolute top-1 left-1 bg-amber-500 text-white text-[7px] font-black uppercase px-1 rounded shadow-sm">
+                            Pending
+                          </div>
+                        )}
+                      </button>
+
+                      {/* Review Mode Action Controls (Admin Only) */}
+                      {adminKey && isPending ? (
+                        <div className="absolute -top-1 -right-1 flex gap-1 opacity-0 group-hover/swatch:opacity-100 transition-opacity z-10">
+                          <button
+                            onClick={(e) => handleApproveSwatch(s.id, e)}
+                            className="bg-emerald-500 hover:bg-emerald-600 text-white rounded-full p-1 shadow-md transition"
+                            title="Approve & Publish Swatch to Public Catalog"
+                          >
+                            <Check className="w-3 h-3" />
+                          </button>
+                          <button
+                            onClick={(e) => handleDeleteSwatch(s.id, e)}
+                            className="bg-red-500 hover:bg-red-600 text-white rounded-full p-1 shadow-md transition"
+                            title="Reject & Delete Swatch"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
                         </div>
-                      )}
-                    </button>
+                      ) : adminKey && isCustom ? (
+                        <button
+                          onClick={(e) => handleDeleteSwatch(s.id, e)}
+                          className="absolute -top-1 -right-1 bg-red-500 hover:bg-red-600 text-white rounded-full p-1 shadow-md opacity-0 group-hover/swatch:opacity-100 transition-opacity z-10"
+                          title="Delete Custom Swatch"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      ) : null}
+                    </div>
                   );
                 })}
+
+
+
 
                 {/* Add Custom Swatch Button inline inside grid */}
                 {(activeCategory === "All" || activeCategory === "Custom Swatches") && (
@@ -681,7 +831,7 @@ export default function RefabricationStudio() {
                   
                   {/* Under Image: Refabricated Output (Final) */}
                   <img 
-                    src={finalImage} 
+                    src={finalImageUrl || undefined} 
                     alt="Refabricated Output" 
                     className="absolute inset-0 w-full h-full object-contain pointer-events-none" 
                   />
@@ -722,7 +872,7 @@ export default function RefabricationStudio() {
 
                   {/* Download Action Float Button */}
                   <a
-                    href={finalImage}
+                    href={finalImageUrl || undefined}
                     download={`refabrication-${selectedSwatch?.id}-${Date.now()}.png`}
                     className="absolute bottom-4 right-4 bg-slate-900/80 hover:bg-slate-900 text-white p-3 rounded-full shadow-lg transition-transform transform hover:scale-110 z-40 border border-white/10"
                     title="Download Refabricated Product"

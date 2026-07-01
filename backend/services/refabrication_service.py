@@ -26,7 +26,18 @@ def get_client() -> genai.Client:
         location=LOCATION_GLOBAL,
     )
 
+def delete_custom_swatch(swatch_id: str) -> bool:
+    return storage_instance.delete_custom_swatch(swatch_id)
+
+def get_pending_swatches() -> List[Dict]:
+    return storage_instance.get_pending_swatches()
+
+def approve_custom_swatch(swatch_id: str) -> Optional[Dict]:
+    return storage_instance.approve_custom_swatch(swatch_id)
+
 def load_builtin_swatches() -> List[Dict]:
+
+
     """Loads the base catalog config index."""
     if not os.path.exists(SWATCHES_INDEX_PATH):
         print(f"Warning: {SWATCHES_INDEX_PATH} not found.")

@@ -1,0 +1,416 @@
+{
+  "openapi": "3.0.2",
+  "info": {
+    "title": "Refabrication Studio API",
+    "description": "Refabrication Studio API to perform texture swapping and custom swatch parameters analysis.",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "https://refabrication-studio-788516856900.us-central1.run.app",
+      "description": "Production Cloud Run Service"
+    }
+  ],
+  "paths": {
+
+    "/api/refabrication/swatches": {
+      "get": {
+        "tags": [
+          "Refabrication"
+        ],
+        "summary": "List All Swatches",
+        "description": "Retrieves the indexed catalog of premium swatches, finishes, and dynamic uploaded materials\nacross bags, apparel, furniture, and upholstery.",
+        "operationId": "list_all_swatches_api_refabrication_swatches_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/refabrication/sample_products": {
+      "get": {
+        "tags": [
+          "Refabrication"
+        ],
+        "summary": "List Sample Products",
+        "description": "Lists all sample products uploaded to uploads/sample_products/ folder.",
+        "operationId": "list_sample_products_api_refabrication_sample_products_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/refabrication/upload_swatch": {
+      "post": {
+        "tags": [
+          "Refabrication"
+        ],
+        "summary": "Upload Custom Swatch",
+        "description": "Uploads a physical material swatch image and puts it through the parameterized material template\nusing Gemini Flash Lite, saving it to Cloud Run ready persistent storage.",
+        "operationId": "upload_custom_swatch_api_refabrication_upload_swatch_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_custom_swatch_api_refabrication_upload_swatch_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/refabrication/generate": {
+      "post": {
+        "tags": [
+          "Refabrication"
+        ],
+        "summary": "Generate Product Refabrication",
+        "description": "Perform deep re-fabrication texture replacement on a product image using Gemini Flash Image.",
+        "operationId": "generate_product_refabrication_api_refabrication_generate_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_generate_product_refabrication_api_refabrication_generate_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/refabrication/agent/generate": {
+      "post": {
+        "tags": [
+          "Refabrication"
+        ],
+        "summary": "Agent Generate Refabrication",
+        "description": "Agent endpoint designed for ADK integration. Takes JSON payload, decodes base64,\nperforms generative refabrication, saves both base product and result, and returns\nabsolute URLs along with an A2UI deep-link configuration.",
+        "operationId": "agent_generate_refabrication_api_refabrication_agent_generate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentGeneratePayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "summary": "Health Check",
+        "operationId": "health_check__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AgentGeneratePayload": {
+        "properties": {
+          "product_image_base64": {
+            "type": "string",
+            "title": "Product Image Base64"
+          },
+          "swatch_id": {
+            "type": "string",
+            "title": "Swatch Id"
+          },
+          "feedback": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedback"
+          },
+          "aspect_ratio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aspect Ratio",
+            "default": "1:1"
+          },
+          "image_size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Size",
+            "default": "2K"
+          },
+          "product_mime_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Mime Type",
+            "default": "image/png"
+          }
+        },
+        "type": "object",
+        "required": [
+          "product_image_base64",
+          "swatch_id"
+        ],
+        "title": "AgentGeneratePayload"
+      },
+      "Body_generate_product_refabrication_api_refabrication_generate_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "swatch_id": {
+            "type": "string",
+            "title": "Swatch Id"
+          },
+          "feedback": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedback"
+          },
+          "aspect_ratio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aspect Ratio",
+            "default": "1:1"
+          },
+          "image_size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Size",
+            "default": "2K"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "swatch_id"
+        ],
+        "title": "Body_generate_product_refabrication_api_refabrication_generate_post"
+      },
+      "Body_upload_custom_swatch_api_refabrication_upload_swatch_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "fiber_content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fiber Content"
+          },
+          "gsm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gsm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_custom_swatch_api_refabrication_upload_swatch_post"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

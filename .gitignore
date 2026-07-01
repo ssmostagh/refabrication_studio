@@ -2,6 +2,7 @@
 .DS_Store
 .env
 .env.local
+*.env
 
 # Python
 __pycache__/
@@ -17,3 +18,16 @@ node_modules/
 out/
 build/
 dist/
+
+# Static frontend build assets copied to backend for containerization
+backend/static/
+
+# Deployment, admin & container scripts containing local/project specific details
+colima-run.sh
+deploy-cloudrun.sh
+ADMIN_GUIDE.md
+backend/admin_cli.py
+
+# Uploaded/generated swatches
+backend/uploads/swatches/[0-9a-f]*.png
+

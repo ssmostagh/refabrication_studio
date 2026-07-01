@@ -1,7 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: 'export',
   images: {
-    domains: ['storage.googleapis.com'], // For our mock images
+    unoptimized: true,
+    domains: ['storage.googleapis.com'],
   },
 };
 
