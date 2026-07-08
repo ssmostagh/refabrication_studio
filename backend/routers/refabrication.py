@@ -8,11 +8,13 @@ from services import refabrication_service
 
 router = APIRouter()
 
-ADMIN_KEY = os.environ.get("ADMIN_KEY", "admin123")
+ADMIN_KEY = os.environ.get("ADMIN_KEY")
 
 def check_admin(x_admin_key: Optional[str] = Header(None), admin_key: Optional[str] = Query(None)):
-    provided = x_admin_key or admin_key
-    if provided != ADMIN_KEY:
+    raw_env_key = os.environ.get("ADMIN_KEY") or ADMIN_KEY or "thisisademo"
+    current_key = raw_env_key.strip("'\" \t\r\n")
+    provided = (x_admin_key or admin_key or "").strip("'\" \t\r\n")
+    if not current_key or provided != current_key:
         raise HTTPException(status_code=403, detail="Admin authorization required")
 
 @router.get("/swatches")
@@ -22,7 +24,8 @@ def list_all_swatches(admin_key: Optional[str] = Query(None)):
     """
     try:
         catalog = refabrication_service.get_all_swatches()
-        if admin_key == ADMIN_KEY:
+        current_key = (os.environ.get("ADMIN_KEY") or "").strip()
+        if current_key and (admin_key or "").strip() == current_key:
             pending = refabrication_service.get_pending_swatches()
             return {"swatches": catalog, "pending": pending}
         return {"swatches": catalog}
@@ -203,7 +206,7 @@ async def agent_generate_refabrication(request: Request, payload: AgentGenerateP
         swatch_name = swatch.get("name", "Premium Material") if swatch else "Premium Material"
         
         # Build A2UI URL
-        frontend_base_url = os.environ.get("FRONTEND_BASE_URL", "http://localhost:3000").rstrip("/")
+        frontend_base_url = os.environ.get("FRONTEND_BASE_URL", base_url).rstrip("/")
         
         a2ui_query = urllib.parse.urlencode({
             "swatch_id": payload.swatch_id,

@@ -17,4 +17,5 @@ export interface Swatch {
   color_hex: string;
   associated_file?: string;
   desc: string;
+  status?: string;
 }

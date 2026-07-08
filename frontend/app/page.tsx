@@ -20,7 +20,12 @@ import {
   Trash2,
   Check,
   Eye,
-  ShieldAlert
+  ShieldAlert,
+  Shield,
+  ShieldCheck,
+  Lock,
+  Key,
+  LogOut
 } from "lucide-react";
 
 
@@ -65,8 +70,183 @@ export default function RefabricationStudio() {
   const [aspectRatio, setAspectRatio] = useState<string>("1:1");
   const [imageSize, setImageSize] = useState<string>("2K");
 
-  const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-  const finalImageUrl = finalImage ? (finalImage.startsWith("/uploads") ? `${backendUrl}${finalImage}` : finalImage) : null;
+  const backendUrl = typeof window !== "undefined" && window.location.port !== "3000" ? "" : (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000");
+
+  const DEFAULT_PLACEHOLDER = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><rect width='100%' height='100%' fill='%231e293b'/></svg>";
+
+  const getAssetUrl = useCallback((path: string | undefined | null) => {
+    if (!path) return DEFAULT_PLACEHOLDER;
+    if (path.startsWith("http://") || path.startsWith("https://") || path.startsWith("data:")) {
+      return path;
+    }
+    const cleanPath = path.startsWith("/") ? path : `/${path}`;
+    return backendUrl ? `${backendUrl}${cleanPath}` : cleanPath;
+  }, [backendUrl]);
+
+  const finalImageUrl = getAssetUrl(finalImage);
+
+  const FALLBACK_SWATCHES: Swatch[] = [
+    {
+      id: "pecan_smooth_leather",
+      name: "Pecan Smooth Leather",
+      category: "Leathers",
+      fiber_content: "Premium Top-Grain Leather",
+      percentage: "100%",
+      color_hex: "#8B5A2B",
+      desc: "Visual Properties:\nGrain and Surface: A sophisticated, clean-finish leather with a uniform, smooth surface."
+    },
+    {
+      id: "black_smooth_leather",
+      name: "Black Smooth Leather",
+      category: "Leathers",
+      fiber_content: "Premium Leather",
+      percentage: "100%",
+      color_hex: "#1A1A1A",
+      desc: "Visual Properties:\nGrain and Surface: Sophisticated clean-finish leather featuring a uniform smooth surface."
+    },
+    {
+      id: "chalk_pebble_leather",
+      name: "Chalk Pebble Leather",
+      category: "Leathers",
+      fiber_content: "Full-Grain Pebbled Leather",
+      percentage: "100%",
+      color_hex: "#F5F5F5",
+      desc: "Visual Properties:\nGrain and Surface: Prominent tumbled pebble-grain texture."
+    },
+    {
+      id: "pebble_olive_leather",
+      name: "Olive Pebble Leather",
+      category: "Leathers",
+      fiber_content: "Pebbled Leather",
+      percentage: "100%",
+      color_hex: "#556B2F",
+      desc: "Visual Properties:\nGrain and Surface: Full-grain pebbled texture in muted olive earth tone."
+    },
+    {
+      id: "clay_suede",
+      name: "Clay Suede",
+      category: "Leathers",
+      fiber_content: "Calfskin Suede",
+      percentage: "100%",
+      color_hex: "#D2B48C",
+      desc: "Visual Properties:\nGrain and Surface: Signature finely brushed nap with rich velvety clay texture."
+    },
+    {
+      id: "maroon_suede",
+      name: "Maroon Suede",
+      category: "Leathers",
+      fiber_content: "Calfskin Suede",
+      percentage: "100%",
+      color_hex: "#800000",
+      associated_file: "uploads/swatches/maroon_suede.png",
+      desc: "Visual Properties:\nGrain and Surface: Deep burgundy maroon hue with velvety hand-feel."
+    },
+    {
+      id: "denim_suede",
+      name: "Denim Suede",
+      category: "Leathers",
+      fiber_content: "Premium Suede Leather",
+      percentage: "100%",
+      color_hex: "#4682B4",
+      desc: "Visual Properties:\nGrain and Surface: Unique indigo denim hue brushed suede nap."
+    },
+    {
+      id: "walnut_hardwood",
+      name: "Premium Walnut Hardwood",
+      category: "Woods",
+      fiber_content: "American Black Walnut Wood",
+      percentage: "100%",
+      color_hex: "#4A2E18",
+      desc: "Visual Properties:\nGrain and Surface: Natural organic wood grain featuring sweeping cathedral patterns."
+    },
+    {
+      id: "brushed_brass_metal",
+      name: "Brushed Architectural Brass",
+      category: "Metals",
+      fiber_content: "Solid Brass Alloy",
+      percentage: "100%",
+      color_hex: "#B5A642",
+      desc: "Visual Properties:\nGrain and Surface: Fine parallel directional brush linishing across warm brass."
+    },
+    {
+      id: "woven_cotton_twill",
+      name: "Heavyweight Tan Cotton Twill",
+      category: "Fabrics",
+      fiber_content: "Cotton",
+      percentage: "100%",
+      color_hex: "#C8B195",
+      desc: "Visual Properties:\nGrain and Surface: Distinct diagonal 3/1 twill weave structure."
+    },
+    {
+      id: "sapphire_velvet",
+      name: "Luxe Sapphire Upholstery Velvet",
+      category: "Fabrics",
+      fiber_content: "High-Performance Viscose Velvet",
+      percentage: "100%",
+      color_hex: "#0F2557",
+      desc: "Visual Properties:\nGrain and Surface: Densely woven plush sapphire blue pile."
+    },
+    {
+      id: "indigo_suede",
+      name: "Midnight Indigo Brushed Suede",
+      category: "Leathers",
+      fiber_content: "Premium Split-Grain Cowhide Suede",
+      percentage: "100%",
+      color_hex: "#2e3445",
+      associated_file: "uploads/swatches/indigo_suede.png",
+      desc: "Visual Properties:\nDrape and Flow: Structured semi-rigid drape characteristic of high-quality suede."
+    },
+    {
+      id: "linen_3d",
+      name: "Embroidered Trellis Natural Linen",
+      category: "Fabrics",
+      fiber_content: "100% Linen with Synthetic Embroidery",
+      percentage: "100%",
+      color_hex: "#D9D3C8",
+      associated_file: "uploads/swatches/linen_3d.png",
+      desc: "Visual Properties:\nDrape and Flow: Structured medium-weight linen with raised geometric trellis embroidery."
+    },
+    {
+      id: "plaid_orangeturquoise",
+      name: "Autumnal Brushed Flannel Plaid",
+      category: "Fabrics",
+      fiber_content: "100% Brushed Cotton Flannel",
+      percentage: "100%",
+      color_hex: "#D97706",
+      associated_file: "uploads/swatches/plaid_orangeturquoise.png",
+      desc: "Visual Properties:\nDrape and Flow: Cozy brushed flannel plaid texture."
+    },
+    {
+      id: "porcelain_linen",
+      name: "Blue and White Ikat Floral Linen",
+      category: "Fabrics",
+      fiber_content: "100% Linen",
+      percentage: "100%",
+      color_hex: "#5D82B5",
+      associated_file: "uploads/swatches/porcelain_linen.png",
+      desc: "Visual Properties:\nDrape and Flow: Blue and white ikat floral print on natural linen."
+    },
+    {
+      id: "stainedglass_silk",
+      name: "Stained Glass Floral Silk Charmeuse",
+      category: "Fabrics",
+      fiber_content: "100% Mulberry Silk",
+      percentage: "100%",
+      color_hex: "#86C556",
+      associated_file: "uploads/swatches/stainedglass_silk.png",
+      desc: "Visual Properties:\nDrape and Flow: Fluid silk charmeuse with stained glass floral motif."
+    }
+  ];
+
+  const FALLBACK_SAMPLES = [
+    { id: "beanbag", name: "Beanbag", url: "/uploads/sample_products/beanbag.png", mime: "image/png" },
+    { id: "cowboyboots", name: "Cowboy Boots", url: "/uploads/sample_products/cowboyboots.jpg", mime: "image/jpeg" },
+    { id: "fakegooglebag", name: "Fake Google Bag", url: "/uploads/sample_products/fakegooglebag.png", mime: "image/png" },
+    { id: "kisslockbamboohandle", name: "Kisslock Bamboo Handle", url: "/uploads/sample_products/kisslockbamboohandle.jpg", mime: "image/jpeg" },
+    { id: "laurent-sofa-76-96-1-xl", name: "Laurent Sofa", url: "/uploads/sample_products/laurent-sofa-76-96-1-xl.jpg", mime: "image/jpeg" },
+    { id: "nicasio-rectangular-coffee-table-60-l", name: "Nicasio Coffee Table", url: "/uploads/sample_products/nicasio-rectangular-coffee-table-60-l.jpg", mime: "image/jpeg" },
+    { id: "petite-groovy-swivel-chair-xl", name: "Petite Groovy Swivel Chair", url: "/uploads/sample_products/petite-groovy-swivel-chair-xl.jpg", mime: "image/jpeg" }
+  ];
 
   // Fetch Swatches
   const fetchSwatches = async () => {
@@ -75,23 +255,33 @@ export default function RefabricationStudio() {
       if (!res.ok) throw new Error("Failed to load materials catalog");
       
       const data = await res.json();
-      setSwatches(data.swatches || []);
-      if (data.swatches && data.swatches.length > 0 && !selectedSwatch) {
-        setSelectedSwatch(data.swatches[0]);
+      const loaded = data.swatches && data.swatches.length > 0 ? data.swatches : FALLBACK_SWATCHES;
+      setSwatches(loaded);
+      if (loaded.length > 0 && !selectedSwatch) {
+        setSelectedSwatch(loaded[0]);
       }
     } catch (e) {
-      console.error("Swatches fetch failed:", e);
-      setError("Unable to retrieve premium swatches database.");
+      console.error("Swatches fetch failed, using fallback swatches:", e);
+      setSwatches(FALLBACK_SWATCHES);
+      if (!selectedSwatch && FALLBACK_SWATCHES.length > 0) {
+        setSelectedSwatch(FALLBACK_SWATCHES[0]);
+      }
     }
   };
 
-  // Admin Authorization Key (read from ?admin_key=... URL parameter)
+  // Admin Authorization Key (URL parameter or localStorage)
   const [adminKey, setAdminKey] = useState<string | null>(null);
+  const [isAdminModalOpen, setIsAdminModalOpen] = useState<boolean>(false);
+  const [adminKeyInput, setAdminKeyInput] = useState<string>("");
+  const [adminAuthError, setAdminAuthError] = useState<string | null>(null);
+  const [isAdminAuthenticating, setIsAdminAuthenticating] = useState<boolean>(false);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
-      const key = params.get("admin_key") || params.get("admin");
+      const urlKey = params.get("admin_key") || params.get("admin");
+      const storedKey = localStorage.getItem("refabrication_admin_key");
+      const key = urlKey || storedKey;
       if (key) {
         setAdminKey(key);
         fetchPendingSwatches(key);
@@ -107,7 +297,11 @@ export default function RefabricationStudio() {
     const activeKey = overrideKey || adminKey;
     if (!activeKey) return;
     try {
-      const res = await fetch(`${backendUrl}/api/refabrication/swatches/pending?admin_key=${encodeURIComponent(activeKey)}`);
+      const res = await fetch(`${backendUrl}/api/refabrication/swatches/pending?admin_key=${encodeURIComponent(activeKey)}`, {
+        headers: {
+          "x-admin-key": activeKey,
+        }
+      });
       if (res.ok) {
         const data = await res.json();
         setPendingSwatches(data.pending || []);
@@ -115,6 +309,50 @@ export default function RefabricationStudio() {
     } catch (err) {
       console.error("Failed to fetch pending swatches", err);
     }
+  };
+
+  const handleAdminLoginSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const keyToTest = adminKeyInput.trim();
+    if (!keyToTest) {
+      setAdminAuthError("Please enter your Admin Security Key.");
+      return;
+    }
+    setIsAdminAuthenticating(true);
+    setAdminAuthError(null);
+
+    try {
+      const res = await fetch(`${backendUrl}/api/refabrication/swatches/pending?admin_key=${encodeURIComponent(keyToTest)}`, {
+        headers: {
+          "x-admin-key": keyToTest,
+          "Cache-Control": "no-cache"
+        }
+      });
+      if (!res.ok) {
+        throw new Error("Invalid Admin Key. Authorization denied.");
+      }
+      const data = await res.json();
+      setAdminKey(keyToTest);
+      if (typeof window !== "undefined") {
+        localStorage.setItem("refabrication_admin_key", keyToTest);
+      }
+      setPendingSwatches(data.pending || []);
+      setShowPendingOnly(true);
+      setIsAdminModalOpen(false);
+      setAdminKeyInput("");
+    } catch (err) {
+      setAdminAuthError(err instanceof Error ? err.message : "Authentication failed.");
+    } finally {
+      setIsAdminAuthenticating(false);
+    }
+  };
+
+  const handleAdminLogout = () => {
+    setAdminKey(null);
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("refabrication_admin_key");
+    }
+    setShowPendingOnly(false);
   };
 
   const handleApproveSwatch = async (swatchId: string, e: React.MouseEvent) => {
@@ -163,9 +401,11 @@ export default function RefabricationStudio() {
       if (!res.ok) throw new Error("Failed to load sample products");
       
       const data = await res.json();
-      setSampleProducts(data.samples || []);
+      const loaded = data.samples && data.samples.length > 0 ? data.samples : FALLBACK_SAMPLES;
+      setSampleProducts(loaded);
     } catch (e) {
-      console.error("Sample products fetch failed:", e);
+      console.error("Sample products fetch failed, using fallback samples:", e);
+      setSampleProducts(FALLBACK_SAMPLES);
     }
   };
 
@@ -237,7 +477,7 @@ export default function RefabricationStudio() {
     setError(null);
     setFinalImage(null);
     
-    const sampleUrl = `${backendUrl}${sample.url}`;
+    const sampleUrl = getAssetUrl(sample.url);
     const fetchUrl = `${sampleUrl}?t=${Date.now()}`;
     
     try {
@@ -271,9 +511,44 @@ export default function RefabricationStudio() {
         img.src = sampleUrl;
       };
     } catch (err) {
-      console.error(err);
-      setError(err instanceof Error ? err.message : "Failed to load sample image.");
-      setIsLoading(false);
+      console.error("Blob fetch failed for sample product, executing resilient image canvas fallback:", err);
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.drawImage(img, 0, 0);
+          const dataUrl = canvas.toDataURL(sample.mime || "image/png");
+          const b64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : dataUrl;
+          setBaseImage({
+            id: sample.id,
+            file: new File([], `${sample.id}.jpg`, { type: sample.mime }),
+            preview: sampleUrl,
+            base64: b64,
+            mimeType: sample.mime,
+            width: img.width,
+            height: img.height,
+          });
+        }
+        setIsLoading(false);
+      };
+      img.onerror = () => {
+        // Ultimate fallback: set preview URL directly so user can still see and select it
+        setBaseImage({
+          id: sample.id,
+          file: new File([], `${sample.id}.jpg`, { type: sample.mime }),
+          preview: sampleUrl,
+          base64: "",
+          mimeType: sample.mime,
+          width: 500,
+          height: 500,
+        });
+        setIsLoading(false);
+      };
+      img.src = sampleUrl;
     }
   };
 
@@ -433,7 +708,40 @@ export default function RefabricationStudio() {
             </p>
           </div>
 
-          <div className="flex gap-2 shrink-0">
+          <div className="flex gap-2 shrink-0 items-center">
+            {adminKey ? (
+              <div className="flex items-center gap-2 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700/60 p-1.5 pl-3 rounded-xl shadow-sm">
+                <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                <span className="text-[11px] font-black text-amber-700 dark:text-amber-300 uppercase tracking-wider">
+                  Admin Active
+                </span>
+                <button
+                  onClick={() => setShowPendingOnly(!showPendingOnly)}
+                  className={`px-2.5 py-1 text-[10px] font-bold rounded-lg transition ${
+                    showPendingOnly 
+                      ? "bg-amber-600 text-white shadow-sm" 
+                      : "bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 hover:bg-amber-200"
+                  }`}
+                >
+                  {showPendingOnly ? "Viewing Queue" : `Review Queue (${pendingSwatches.length})`}
+                </button>
+                <button
+                  onClick={handleAdminLogout}
+                  title="Logout Admin"
+                  className="p-1 text-amber-600 hover:text-amber-800 dark:text-amber-400 hover:bg-amber-200/50 rounded-lg transition"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setIsAdminModalOpen(true)}
+                className="px-3.5 py-2.5 text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-300/80 dark:border-amber-800/80 rounded-xl hover:bg-amber-100 dark:hover:bg-amber-900/60 transition shadow-sm active:scale-95 flex items-center gap-1.5"
+              >
+                <Key className="w-3.5 h-3.5" /> Admin Login
+              </button>
+            )}
+
             <button 
               onClick={handleReset}
               className="px-4 py-2.5 text-xs font-bold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-850 transition shadow-sm active:scale-95 flex items-center gap-1.5"
@@ -514,7 +822,7 @@ export default function RefabricationStudio() {
                         <div className="grid grid-cols-4 gap-2.5">
                           {sampleProducts.map((sample) => {
                             const isSelected = false;
-                            const sampleUrl = `${backendUrl}${sample.url}`;
+                            const sampleUrl = getAssetUrl(sample.url);
                             return (
                               <button
                                 key={sample.id}
@@ -530,6 +838,10 @@ export default function RefabricationStudio() {
                                   src={sampleUrl} 
                                   alt={sample.name} 
                                   className="w-full h-full object-cover transition duration-300 group-hover:scale-105"
+                                  onError={(e) => {
+                                    // Replace broken image with SVG data URI placeholder
+                                    e.currentTarget.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><rect width='100%' height='100%' fill='%231e293b'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%2394a3b8' font-size='10'>Product</text></svg>";
+                                  }}
                                 />
                               </button>
                             );
@@ -612,9 +924,7 @@ export default function RefabricationStudio() {
               {/* Swatches Grid */}
               <div className="grid grid-cols-6 gap-2.5 mb-5">
                 {(!showPendingOnly ? filteredSwatches : pendingSwatches).map((s) => {
-                  const imgUrl = (s.associated_file && !s.associated_file.startsWith("sample_img"))
-                    ? (s.associated_file.startsWith("http") ? s.associated_file : `${backendUrl}/${s.associated_file.startsWith('/') ? s.associated_file.substring(1) : s.associated_file}`)
-                    : null;
+                  const imgUrl = s.associated_file ? getAssetUrl(s.associated_file) : null;
                   const isSelected = selectedSwatch?.id === s.id;
                   const isCustom = s.id.startsWith("custom_swatch_");
                   const isPending = s.status === "pending" || showPendingOnly;
@@ -633,11 +943,18 @@ export default function RefabricationStudio() {
                         }`}
                         title={s.name}
                       >
-                        {imgUrl ? (
-                          <img src={imgUrl} alt={s.name} className="w-full h-full object-cover" />
-                        ) : (
-                          <div className="w-full h-full" style={{ backgroundColor: s.color_hex }} />
-                        )}
+                        <div className="w-full h-full relative" style={{ backgroundColor: s.color_hex }}>
+                          {imgUrl && (
+                            <img 
+                              src={imgUrl} 
+                              alt={s.name} 
+                              className="w-full h-full object-cover absolute inset-0"
+                              onError={(e) => {
+                                e.currentTarget.style.display = 'none';
+                              }}
+                            />
+                          )}
+                        </div>
                         {isSelected && (
                           <div className="absolute inset-0 bg-indigo-900/10 flex items-center justify-center">
                             <span className="w-2.5 h-2.5 rounded-full bg-white shadow-md border-2 border-indigo-500"></span>
@@ -1047,6 +1364,76 @@ export default function RefabricationStudio() {
               )}
             </div>
 
+          </div>
+        </div>
+      )}
+
+      {/* Admin Authorization Modal */}
+      {isAdminModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-2xl space-y-5">
+            <button 
+              onClick={() => setIsAdminModalOpen(false)}
+              className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 transition"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400">
+                <Lock className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Admin Authorization</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Enter Admin Key to manage & approve permanent swatches</p>
+              </div>
+            </div>
+
+            <form onSubmit={handleAdminLoginSubmit} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Admin Security Key</label>
+                <div className="relative">
+                  <Key className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
+                  <input
+                    type="password"
+                    placeholder="Enter admin security key"
+                    className="w-full text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 focus:ring-2 focus:ring-amber-500 outline-none transition"
+                    value={adminKeyInput}
+                    onChange={(e) => setAdminKeyInput(e.target.value)}
+                    autoFocus
+                  />
+                </div>
+              </div>
+
+              {adminAuthError && (
+                <div className="text-[11px] font-semibold text-rose-500 bg-rose-50 dark:bg-rose-950/20 p-3 rounded-xl border border-rose-200 dark:border-rose-900/20 flex items-center gap-2">
+                  <ShieldAlert className="w-4 h-4 shrink-0" />
+                  {adminAuthError}
+                </div>
+              )}
+
+              <div className="flex gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsAdminModalOpen(false)}
+                  className="w-full py-2.5 text-xs font-bold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isAdminAuthenticating}
+                  className="w-full py-2.5 text-xs font-bold text-white bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 rounded-xl transition shadow-md active:scale-95 flex items-center justify-center gap-1.5"
+                >
+                  {isAdminAuthenticating ? (
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                  )}
+                  Authenticate
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

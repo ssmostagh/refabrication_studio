@@ -41,7 +41,18 @@ function A2UIContent() {
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+  const backendUrl = typeof window !== "undefined" && window.location.port !== "3000" ? "" : (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000");
+
+  const DEFAULT_PLACEHOLDER = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><rect width='100%' height='100%' fill='%231e293b'/></svg>";
+
+  const getAssetUrl = useCallback((path: string | undefined | null) => {
+    if (!path) return DEFAULT_PLACEHOLDER;
+    if (path.startsWith("http://") || path.startsWith("https://") || path.startsWith("data:")) {
+      return path;
+    }
+    const cleanPath = path.startsWith("/") ? path : `/${path}`;
+    return backendUrl ? `${backendUrl}${cleanPath}` : cleanPath;
+  }, [backendUrl]);
 
   // Fetch swatches catalog
   const fetchSwatches = async () => {
@@ -223,7 +234,7 @@ function A2UIContent() {
             >
               {/* Under Image: Refabricated Output (Final) */}
               <img 
-                src={generatedUrl.startsWith("/uploads") ? `${backendUrl}${generatedUrl}` : generatedUrl} 
+                src={getAssetUrl(generatedUrl)} 
                 alt="Refabricated Output" 
                 className="absolute inset-0 w-full h-full object-contain pointer-events-none" 
               />
@@ -263,7 +274,7 @@ function A2UIContent() {
 
               {/* Download Action Float Button */}
               <a
-                href={generatedUrl.startsWith("/uploads") ? `${backendUrl}${generatedUrl}` : generatedUrl}
+                href={getAssetUrl(generatedUrl)}
                 download={`refabrication-${selectedSwatch?.id || "custom"}.png`}
                 className="absolute bottom-3 right-3 bg-slate-900/90 hover:bg-slate-800 text-white p-2 rounded-full shadow-lg transition-transform transform hover:scale-110 z-40 border border-white/10"
                 title="Download Refabricated Image"
@@ -331,7 +342,7 @@ function A2UIContent() {
             <div className="grid grid-cols-5 gap-2 max-h-[145px] overflow-y-auto pr-1 scrollbar-thin">
               {filteredSwatches.map((s) => {
                 const imgUrl = (s.associated_file && !s.associated_file.startsWith("sample_img"))
-                  ? (s.associated_file.startsWith("http") ? s.associated_file : `${backendUrl}/${s.associated_file.startsWith('/') ? s.associated_file.substring(1) : s.associated_file}`)
+                  ? getAssetUrl(s.associated_file)
                   : null;
                 const isSelected = selectedSwatch?.id === s.id;
                 return (

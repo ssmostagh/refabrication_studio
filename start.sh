@@ -12,9 +12,10 @@ cd backend
 if [ ! -d "venv" ]; then
     echo "📦 Creating virtual environment for backend..."
     python3 -m venv venv
-    ./venv/bin/pip install --upgrade pip
-    ./venv/bin/pip install -r requirements.txt --index-url https://pypi.org/simple
 fi
+echo "📦 Syncing backend dependencies from requirements.txt..."
+./venv/bin/pip install -r requirements.txt --index-url https://pypi.org/simple
+
 
 echo "🚀 Starting Backend (Python FastAPI) on port 8000..."
 ./venv/bin/python3 -m uvicorn main:app --reload --port 8000 --host 0.0.0.0 &
@@ -22,6 +23,7 @@ BACKEND_PID=$!
 
 # 2. Setup Frontend dependencies if not present
 cd ../frontend
+rm -rf .next
 if [ ! -d "node_modules" ]; then
     echo "📦 Installing frontend dependencies from public registry..."
     rm -f package-lock.json

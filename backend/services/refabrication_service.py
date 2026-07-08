@@ -8,22 +8,53 @@ from google import genai
 from google.genai.types import GenerateContentConfig, Modality, Part, ImageConfig
 from services.storage_service import storage_instance
 
-# Configs
-PROJECT_ID = os.environ.get("GOOGLE_CLOUD_PROJECT")
-LOCATION_GLOBAL = os.environ.get("GOOGLE_PREVIEW_REGION", "global")
-
 # Strict Preview Model Specifications
 EXTRACTION_MODEL = "gemini-3.1-flash-lite-preview"
-FABRICATION_MODEL = "gemini-3.1-flash-image-preview"
+FABRICATION_MODEL = "gemini-3.1-flash-image"
 
 CONFIG_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SWATCHES_INDEX_PATH = os.path.join(CONFIG_DIR, "config", "swatches_index.json")
 
 def get_client() -> genai.Client:
+    """
+    Initializes and returns the Google GenAI client configured for Vertex AI.
+    Loads Google Auth credentials and explicitly overrides the credentials quota project
+    to project_id, ensuring no stale ADC quota project (e.g. intproj-genmedia-industries)
+    is ever sent to Vertex AI.
+    """
+    project_id = os.environ.get("GOOGLE_CLOUD_PROJECT") or os.environ.get("GCP_PROJECT")
+    
+    # Only fall back to local gcloud CLI if NOT running on Cloud Run (K_SERVICE is unset)
+    if (not project_id or project_id == "None") and not os.environ.get("K_SERVICE"):
+        try:
+            import subprocess
+            res = subprocess.run(["gcloud", "config", "get-value", "project"], capture_output=True, text=True, timeout=2)
+            if res.returncode == 0 and res.stdout.strip():
+                project_id = res.stdout.strip()
+        except Exception:
+            pass
+
+    if not project_id or project_id == "None":
+        raise ValueError("GOOGLE_CLOUD_PROJECT environment variable is missing or empty.")
+
+    # Explicitly set environment variables
+    os.environ["GOOGLE_CLOUD_PROJECT"] = project_id
+    os.environ["GOOGLE_CLOUD_QUOTA_PROJECT"] = project_id
+    os.environ["GCP_PROJECT"] = project_id
+
+    # Load default credentials and explicitly override _quota_project_id
+    import google.auth
+    credentials, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
+    if hasattr(credentials, "_quota_project_id"):
+        credentials._quota_project_id = project_id
+
+    location = os.environ.get("GOOGLE_PREVIEW_REGION", "global")
+    
     return genai.Client(
         vertexai=True,
-        project=PROJECT_ID,
-        location=LOCATION_GLOBAL,
+        credentials=credentials,
+        project=project_id,
+        location=location,
     )
 
 def delete_custom_swatch(swatch_id: str) -> bool:
@@ -36,14 +67,18 @@ def approve_custom_swatch(swatch_id: str) -> Optional[Dict]:
     return storage_instance.approve_custom_swatch(swatch_id)
 
 def load_builtin_swatches() -> List[Dict]:
-
-
     """Loads the base catalog config index."""
-    if not os.path.exists(SWATCHES_INDEX_PATH):
-        print(f"Warning: {SWATCHES_INDEX_PATH} not found.")
+    candidate_paths = [
+        SWATCHES_INDEX_PATH,
+        os.path.join(os.getcwd(), "config", "swatches_index.json"),
+        os.path.join(os.getcwd(), "backend", "config", "swatches_index.json")
+    ]
+    target_path = next((p for p in candidate_paths if os.path.exists(p)), None)
+    if not target_path:
+        print(f"Warning: swatches_index.json not found in candidates: {candidate_paths}")
         return []
     try:
-        with open(SWATCHES_INDEX_PATH, "r") as f:
+        with open(target_path, "r") as f:
             data = json.load(f)
             return data.get("swatches", [])
     except Exception as e:
@@ -58,7 +93,12 @@ def get_all_swatches() -> List[Dict]:
 
 def get_sample_products() -> List[Dict]:
     """Lists all sample products uploaded to uploads/sample_products/ folder."""
-    sample_dir = os.path.join(CONFIG_DIR, "uploads", "sample_products")
+    candidate_dirs = [
+        os.path.join(CONFIG_DIR, "uploads", "sample_products"),
+        os.path.join(os.getcwd(), "uploads", "sample_products"),
+        os.path.join(os.getcwd(), "backend", "uploads", "sample_products")
+    ]
+    sample_dir = next((d for d in candidate_dirs if os.path.exists(d) and os.listdir(d)), candidate_dirs[0])
     if not os.path.exists(sample_dir):
         os.makedirs(sample_dir, exist_ok=True)
         return []

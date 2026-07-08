@@ -31,3 +31,6 @@ backend/admin_cli.py
 # Uploaded/generated swatches
 backend/uploads/swatches/[0-9a-f]*.png
 
+# Agent workspace configurations
+.agents/
+

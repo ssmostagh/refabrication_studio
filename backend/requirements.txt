@@ -5,3 +5,5 @@ python-multipart
 python-dotenv
 google-genai
 google-cloud-storage
+pyopenssl
+cryptography
